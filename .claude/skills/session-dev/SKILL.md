@@ -182,13 +182,15 @@ l'écran : la session attend des heures (observations 0031 et 0032). Deux règle
 
 ## 4. Livraison : un format fixe, et rien d'autre
 
-Le message « Livré » contient exactement ces cinq blocs :
+Le message « Livré » contient exactement ces blocs :
 
 1. **Ce qui change**, en deux ou trois lignes.
 2. **Où recetter** : l'URL exacte (table ci-dessous). Une livraison sans URL n'est pas une livraison.
-3. **Le journal de recette** (format ci-dessous), copié aussi dans la description de la PR.
-4. **Ce que j'ai vérifié** : contrôles joués, date, captures.
-5. **La question** : GO ou NO GO.
+3. **Les accès de recette**, dès qu'une ligne du journal demande un compte connecté (§ 4 bis, D126). Une
+   recette connectée livrée sans ce bloc n'est pas une livraison. Sinon, le bloc n'existe pas.
+4. **Le journal de recette** (format ci-dessous), copié aussi dans la description de la PR.
+5. **Ce que j'ai vérifié** : contrôles joués, date, captures.
+6. **La question** : GO ou NO GO.
 
 Ni prochaines étapes, ni suggestions, ni trouvailles à côté, ni question hors périmètre.
 
@@ -237,6 +239,48 @@ commit précédent pour les Functions `studio` ; règles et index → `dev_ops:f
 
 En mode « direct en prod », il n'y a pas de « Livré » : la session enchaîne le § 5 dès la CI verte, et
 le message « Fermé » porte le tableau **B** seul, sous le titre « À surveiller ».
+
+### 4 bis. Les accès de recette (D126)
+
+Quand une ligne du tableau A ne se vérifie que connectée, **la session crée les accès et les donne** :
+l'humaine ne cherche pas un compte, et ne recette pas avec le sien. Un compte par situation à vérifier,
+**avec les données que le test doit montrer**.
+
+Outil : `node /home/user/dev_ops/scripts/gcp-staging.mjs` (D74 ; cloner `dev_ops` en lecture s'il n'est
+pas là). Catalogue des profils : `dev_ops:docs/comptes-de-test-staging.md`.
+
+1. **Lister les situations.** Pour chaque ligne connectée du tableau A, la situation de membre qu'elle
+   suppose : formule, budget, cartes, demandes, IBAN, rôle. Une situation = un compte.
+2. **Catalogue d'abord.** Un profil du catalogue montre la situation : le reprendre, et lui donner un mot
+   de passe neuf, `auth-mot-de-passe <e-mail> --ecrire`. Le mot de passe d'avant cesse de valoir.
+3. **Sinon, créer le profil** en suivant « Ajouter un compte » du catalogue (`auth-creer`, la fiche, le
+   document `users`), puis **l'ajouter au catalogue** par une PR `dev_ops` (documentation seule) : il
+   resservira.
+4. **Se connecter soi-même** avec chaque compte sur l'URL de recette, et constater que l'écran montre ce que
+   la ligne attend. Un compte qui ne montre pas le cas se corrige avant « Livré ».
+5. **Le bloc du « Livré »** :
+
+   | Compte | Mot de passe | Ce qu'il porte | Lignes du journal |
+   |---|---|---|---|
+   | `test-2@staging.elsee.test` | `Staging-…` | Care annuel, 820 € utilisés sur 1 320 €, sans IBAN | 1, 2, 4 |
+
+   Puis, s'il y a lieu, une ligne par limite : « la ligne 3 écrit dans Odoo, ce compte ne le permet pas ».
+
+Les règles qui vont avec :
+
+- **Staging seulement** : `https://appelsee-staging.web.app` et les canaux de preview de `webapp`. Jamais
+  de compte créé pour preprod ni pour le preview d'`internal_tool`, qui lisent la base de production : le
+  bloc dit alors « recette avec ton compte, sur la base de production ».
+- **Le mot de passe ne s'écrit que dans le « Livré »** : jamais dans un dépôt, une PR, un commit, une
+  issue ou une carte Notion. La description de la PR porte le journal de recette, pas ce bloc. Une session
+  enfant envoie le bloc à son pilote (`send_message`), qui le relaie à l'humaine.
+- **Un geste qui écrit dans Odoo** (déposer une demande, modifier le profil ou l'IBAN, activer une carte)
+  échoue sur un profil fictif : sa fiche n'existe pas dans l'Odoo de staging. Il lui faut un compte relié à
+  une fiche de l'Odoo de staging, cas pas encore outillé (D126, « Reste à outiller ») : d'ici là, le bloc
+  nomme les lignes que les accès remis ne permettent pas de jouer.
+- **Si le script s'arrête** (« clé introuvable », commande refusée) : le dire en une ligne dans le bloc,
+  avec la cause. Ne pas inventer un accès, ne pas donner un compte réel.
+- En mode « direct en prod », pas de recette, donc pas d'accès.
 
 ## 5. GO → la session exécute, puis « Fermé »
 
@@ -309,4 +353,6 @@ Deux exceptions, et seulement deux :
 - commencer le code d'une carte Notion sans l'avoir passée en `On going`, ou dire « Fermé » sans avoir
   passé la carte en `Fixed` (bug) ou `Released` (le reste) — ou, sans carte, sans avoir créé la carte de
   trace (§ 1 bis) ; passer en `Released` la carte d'un bug ;
-- corriger un bug sans preuve du symptôme et de la cause (§ 2 bis), même en mode « incident ».
+- corriger un bug sans preuve du symptôme et de la cause (§ 2 bis), même en mode « incident » ;
+- livrer une recette connectée sans le bloc « Accès de recette », écrire un mot de passe de test ailleurs
+  que dans le « Livré », ou créer un compte hors de staging (§ 4 bis).

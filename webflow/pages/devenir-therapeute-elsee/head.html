@@ -24,18 +24,164 @@
 .cms-dropdown__option:hover {
   padding-right: var(--s);
   padding-left: var(--s);
-  background-color: var(--light-ivory);
+  background-color: var(--lighty_green_op_30);
 }
 
-.cms-dropdown__option--empty {
-  cursor: default;
+/* Habillage du panneau posé par devenir-therapeute.js (maquette « Popin éligibilité praticien »,
+   validée le 2026-12-01). L'en-tête ne s'affiche que sur téléphone, où le panneau prend le cadre. */
+.cms-dropdown__entete {
+  display: none;
 }
 
-/* Sur iPhone, Safari zoome dans la page quand on touche un champ de moins de 16 px : le panneau
-   des métiers, placé dans la zone visible par devenir-therapeute.js, sortait alors de l'écran. */
+.cms-dropdown__fermer,
+.cms-dropdown__absent,
+.cms-dropdown__vide-bouton {
+  border: 0;
+  background-color: transparent;
+  color: var(--dark_green);
+  font-family: Montserrat, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.cms-dropdown__absent {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--xs);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cms-dropdown__vide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s);
+  padding: var(--s) 4px;
+}
+
+.cms-dropdown__vide-entete {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+}
+
+.cms-dropdown__vide-icone {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background-color: var(--pink);
+  color: var(--dark_green);
+}
+
+.cms-dropdown__vide-icone svg {
+  width: 24px;
+  height: 24px;
+}
+
+.cms-dropdown__vide-titre {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: var(--dark_green);
+}
+
+.cms-dropdown__vide-aide {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.cms-dropdown__vide-bouton {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--dark_green_op_30);
+  border-radius: var(--m);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Métier choisi : le libellé passe en vert foncé, précédé d'une coche sur pastille. */
+.cms-dropdown__toggle--choisi {
+  justify-content: flex-start;
+  gap: 10px;
+  color: var(--dark_green);
+  font-weight: 500;
+}
+
+.cms-dropdown__toggle--choisi::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--lighty_green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2329413D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+
+.cms-dropdown__toggle--choisi .toggle_icon {
+  margin-left: auto;
+}
+
+/* Message sous un champ (remplace les fenêtres alert() du formulaire). */
+.thp-erreur {
+  margin-top: 6px;
+  padding: 8px var(--s);
+  border-radius: var(--s);
+  background-color: var(--pink);
+  color: var(--dark_green);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
 @media (max-width: 767px) {
+  /* Sur iPhone, Safari zoome dans la page quand on touche un champ de moins de 16 px : le panneau
+     des métiers, placé dans la zone visible par devenir-therapeute.js, sortait alors de l'écran. */
   .cms-dropdown__search {
     font-size: 16px;
+    background-color: var(--white);
+  }
+
+  .cms-dropdown__bandeau {
+    margin-bottom: var(--xs);
+    padding: 8px 8px var(--s) var(--s);
+    border-radius: 16px;
+    background-color: var(--lighty_green_op_30);
+  }
+
+  .cms-dropdown__entete {
+    display: flex;
+    align-items: center;
+    gap: var(--s);
+    margin-bottom: 8px;
+  }
+
+  .cms-dropdown__titre {
+    flex: 1;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--dark_green);
+  }
+
+  .cms-dropdown__fermer {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: var(--white);
+  }
+
+  .cms-dropdown__fermer svg {
+    width: 20px;
+    height: 20px;
   }
 }
 </style>

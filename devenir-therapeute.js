@@ -66,6 +66,80 @@
       };
     });
 
+    // Habillage du panneau (maquette « Popin éligibilité praticien », validée le 2026-12-01) : un
+    // en-tête avec le titre et un bouton Fermer, visible sur téléphone où le panneau prend tout le
+    // cadre, et en pied le lien « Je ne trouve pas ma spécialité ». Les styles sont dans l'en-tête
+    // de la page (webflow/pages/devenir-therapeute-elsee/head.html). Les pictos sont ceux de la
+    // banque d'icônes Elsee (dev_ops:design/icones), tracés au trait.
+    const ICONE_FERMER = ["M6 6L18 18M18 6L6 18"];
+    const ICONE_QUESTION = [
+      "M20.75 11.5a8.25 8.25 0 0 1-12.2 7.25L3.5 20.5l1.6-4.9a8.25 8.25 0 1 1 15.65-4.1Z",
+      "M9.8 9.3a2.3 2.3 0 1 1 3.3 2.1c-.7.35-1.1.95-1.1 1.65v.35",
+      "M12 15.9h.01"
+    ];
+
+    function icone(traces, epaisseur) {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", epaisseur);
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      traces.forEach(function (d) {
+        const trace = document.createElementNS(NS, "path");
+        trace.setAttribute("d", d);
+        svg.appendChild(trace);
+      });
+      return svg;
+    }
+
+    function bloc(classe, texte) {
+      const el = document.createElement("div");
+      el.className = classe;
+      if (texte) el.textContent = texte;
+      return el;
+    }
+
+    function bouton(classe, texte) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = classe;
+      if (texte) el.textContent = texte;
+      return el;
+    }
+
+    // « Ma spécialité n'est pas dans la liste » : coche la case du formulaire, qui affiche le champ
+    // « Précisez votre spécialité » (updateMode), et referme le panneau.
+    function specialiteAbsente() {
+      const caseAbsente = document.querySelector("#checkbox");
+      if (caseAbsente && !caseAbsente.checked) {
+        caseAbsente.checked = true;
+        caseAbsente.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      afficherPanneau(false);
+      const precision = document.querySelector("#custom-speciality");
+      if (precision) precision.focus();
+    }
+
+    const bandeau = bloc("cms-dropdown__bandeau");
+    const entete = bloc("cms-dropdown__entete");
+    const fermer = bouton("cms-dropdown__fermer");
+    fermer.setAttribute("aria-label", "Fermer la liste");
+    fermer.appendChild(icone(ICONE_FERMER, "2"));
+    fermer.addEventListener("click", function () { afficherPanneau(false); });
+    entete.appendChild(bloc("cms-dropdown__titre", "Quel est votre métier / spécialité ?"));
+    entete.appendChild(fermer);
+    panel.insertBefore(bandeau, searchInput);
+    bandeau.appendChild(entete);
+    bandeau.appendChild(searchInput);
+
+    const absent = bouton("cms-dropdown__absent", "Je ne trouve pas ma spécialité");
+    absent.addEventListener("click", specialiteAbsente);
+    panel.appendChild(absent);
+
     // « Réflexologue » → « reflexologue » : la recherche ignore accents, majuscules et
     // espaces autour de la saisie (« reflexologue » doit trouver « Réflexologue »).
     const sansAccents = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -78,11 +152,24 @@
         sansAccents(option.label).includes(recherche)
       );
 
+      // Aucun métier trouvé : on dit quel mot n'a rien donné et on propose la sortie « ma spécialité
+      // n'est pas dans la liste », au lieu d'une ligne « Aucun résultat » sans suite.
+      absent.style.display = filtered.length ? "" : "none";
       if (!filtered.length) {
-        const emptyState = document.createElement("div");
-        emptyState.textContent = "Aucun résultat";
-        emptyState.className = "cms-dropdown__option cms-dropdown__option--empty";
-        optionsWrapper.appendChild(emptyState);
+        const vide = bloc("cms-dropdown__vide");
+        const pastille = bloc("cms-dropdown__vide-icone");
+        pastille.appendChild(icone(ICONE_QUESTION, "1.5"));
+        const textes = bloc("cms-dropdown__vide-textes");
+        textes.appendChild(bloc("cms-dropdown__vide-titre", "Aucun résultat pour « " + filter.trim() + " »"));
+        textes.appendChild(bloc("cms-dropdown__vide-aide", "Essayez un autre mot, ou indiquez-nous votre spécialité."));
+        const enteteVide = bloc("cms-dropdown__vide-entete");
+        enteteVide.appendChild(pastille);
+        enteteVide.appendChild(textes);
+        const sortie = bouton("cms-dropdown__vide-bouton", "Ma spécialité n'est pas dans la liste");
+        sortie.addEventListener("click", specialiteAbsente);
+        vide.appendChild(enteteVide);
+        vide.appendChild(sortie);
+        optionsWrapper.appendChild(vide);
         return;
       }
 
@@ -93,8 +180,11 @@
 
         optionEl.addEventListener("click", function () {
           toggle.querySelector("div").textContent = option.label;
+          toggle.classList.add("cms-dropdown__toggle--choisi");
           hiddenInput.value = option.value;
           hiddenId.value = option.id;
+          // Le formulaire écoute ce signal pour retirer le message « Veuillez sélectionner votre métier ».
+          hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
 
           afficherPanneau(false);
           searchInput.value = "";
@@ -109,8 +199,8 @@
     // liste commençait à 659 px, et clavier ouvert le champ de recherche sortait aussi. PostHog,
     // 30 jours au 2026-12-01 : 78 visites sur téléphone ouvrent la liste, 42 choisissent un métier
     // (ordinateur : 88 et 72). Sous 768 px, le panneau ouvert se pose donc en haut de la zone
-    // visible (visualViewport : au-dessus du clavier) et la liste prend la hauteur qui reste, six
-    // lignes au plus, pour que le reste de la popin reste touchable et referme le panneau.
+    // visible (visualViewport : au-dessus du clavier) et la liste prend la hauteur qui reste : le
+    // panneau occupe tout le cadre, son en-tête porte le bouton Fermer (maquette du 2026-12-01).
     const TELEPHONE = window.matchMedia("(max-width: 767px)");
     const MARGE = 12;
     const HAUTEUR_OPTION = 48;
@@ -134,11 +224,11 @@
       panel.style.right = MARGE + "px";
       panel.style.width = "auto";
 
-      // Ce que le panneau porte en plus de la liste : ses marges et le champ de recherche.
+      // Ce que le panneau porte en plus de la liste : ses marges, l'en-tête, le champ de recherche
+      // et le lien de pied. La liste prend le reste, deux métiers au moins.
       const horsListe = panel.offsetHeight - optionsWrapper.offsetHeight;
-      const place = hauteur - 2 * MARGE - horsListe;
-      optionsWrapper.style.maxHeight =
-        Math.max(2 * HAUTEUR_OPTION, Math.min(place, 6 * HAUTEUR_OPTION)) + "px";
+      const place = hauteur - 3 * MARGE - horsListe;
+      optionsWrapper.style.maxHeight = Math.max(2 * HAUTEUR_OPTION, place) + "px";
     }
 
     function afficherPanneau(ouvert) {
@@ -222,7 +312,10 @@
     /* --- Loader bouton (spinner overlay) --- */
     const style = document.createElement("style");
     style.textContent =
-      ".thp-btn-wrap{position:relative;display:inline-block}" +
+      // Pleine largeur : en inline-block, l'enveloppe réduisait le bouton à la largeur de son texte
+      // (un <input type="submit"> ne s'étire pas seul, d'où le width:100%).
+      ".thp-btn-wrap{position:relative;display:block;align-self:stretch}" +
+      ".thp-btn-wrap>input,.thp-btn-wrap>button{width:100%}" +
       ".thp-spinner{position:absolute;top:50%;left:50%;width:18px;height:18px;" +
       "margin:-9px 0 0 -9px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;" +
       "border-radius:50%;animation:thp-spin .6s linear infinite;pointer-events:none;display:none}" +
@@ -248,9 +341,33 @@
       if (spinner) spinner.style.display = on ? "block" : "none";
     }
 
+    /* --- Message sous un champ --- */
+    // Remplace les fenêtres alert() : le message s'affiche sous le champ en cause, dans la popin,
+    // et part dès que le champ est corrigé. Sans bloc où le poser, on garde l'alerte.
+    function signaler(blocChamp, message) {
+      if (!blocChamp) { if (message) alert(message); return; }
+      let erreur = blocChamp.querySelector(".thp-erreur");
+      if (!message) {
+        if (erreur) erreur.remove();
+        return;
+      }
+      if (!erreur) {
+        erreur = document.createElement("div");
+        erreur.className = "thp-erreur";
+        erreur.setAttribute("role", "alert");
+        blocChamp.appendChild(erreur);
+      }
+      erreur.textContent = message;
+      if (erreur.scrollIntoView) erreur.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    if (hiddenJob) hiddenJob.addEventListener("change", function () { signaler(specialityBlock, ""); });
+    if (noRefInput) noRefInput.addEventListener("input", function () { signaler(noRefBlock, ""); });
+
     /* --- Champs conditionnels --- */
     function updateMode() {
       const checked = !!(checkbox && checkbox.checked);
+      signaler(specialityBlock, "");
+      signaler(noRefBlock, "");
 
       if (noRefBlock) noRefBlock.style.display = checked ? "block" : "none";
       if (noRefInput) {
@@ -298,8 +415,8 @@
       const custom  = noRefInput ? noRefInput.value.trim() : "";
       const job     = hiddenJob ? hiddenJob.value.trim() : "";
 
-      if (checked && !custom) { alert("Veuillez préciser votre spécialité."); return; }
-      if (!checked && !job)   { alert("Veuillez sélectionner votre métier."); return; }
+      if (checked && !custom) { signaler(noRefBlock, "Veuillez préciser votre spécialité."); return; }
+      if (!checked && !job)   { signaler(specialityBlock, "Veuillez sélectionner votre métier."); return; }
 
       setLoading(true);
 

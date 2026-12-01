@@ -30,4 +30,12 @@
 .cms-dropdown__option--empty {
   cursor: default;
 }
+
+/* Sur iPhone, Safari zoome dans la page quand on touche un champ de moins de 16 px : le panneau
+   des métiers, placé dans la zone visible par devenir-therapeute.js, sortait alors de l'écran. */
+@media (max-width: 767px) {
+  .cms-dropdown__search {
+    font-size: 16px;
+  }
+}
 </style>

@@ -31,4 +31,7 @@ node scripts/ci/test-obtenir-mon-offre.mjs || status=1
 
 # Compte à rebours de l'accueil et carrousel de /reseau-elsee sans erreur (2026-11-23).
 node scripts/ci/test-accueil-et-carrousel.mjs || status=1
+
+# Le panneau des métiers de /devenir-therapeute-elsee reste dans l'écran sur téléphone (2026-12-01).
+node scripts/ci/test-devenir-therapeute.mjs || status=1
 exit "$status"

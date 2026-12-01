@@ -45,6 +45,29 @@
   padding: 0;
 }
 
+/* Tiroir (téléphone et tablette) : contenu aligné à gauche, bouton « Vérifier mon éligibilité »
+   sur toute la largeur, comme « Me connecter » dans le tiroir du nouvel en-tête. */
+@media (max-width: 991px) {
+  .navbar_op.thp .nav_menu {
+    align-items: flex-start;
+  }
+
+  .navbar_op.thp .nav_menu .mobile-margin-top-10 {
+    align-self: stretch;
+  }
+
+  /* Entre 480 et 991 px, « L'annuaire » restait vert foncé sur le fond vert du tiroir. */
+  .navbar_op.thp .nav_menu .nav_link.thp {
+    color: var(--lighty_green);
+  }
+
+  .navbar_op.thp .nav_menu .thpmainctanav {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+}
+
 /* Menu ouvert : le chat Brevo ne passe pas devant (même règle que le nouvel en-tête). */
 html.elsee-menu-ouvert #brevo-conversations {
   display: none !important;

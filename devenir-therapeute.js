@@ -68,7 +68,7 @@
 
     // « Réflexologue » → « reflexologue » : la recherche ignore accents, majuscules et
     // espaces autour de la saisie (« reflexologue » doit trouver « Réflexologue »).
-    const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const sansAccents = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
     function renderOptions(filter = "") {
       optionsWrapper.innerHTML = "";

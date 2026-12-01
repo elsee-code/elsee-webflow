@@ -66,6 +66,21 @@
     width: 100%;
     text-align: center;
   }
+
+  /* « Me connecter » (espace pro) n'était affiché que sur ordinateur : un praticien sur téléphone
+     n'avait aucun lien de connexion. Il apparaît dans le tiroir, sous le bouton principal, en
+     bouton clair sur toute la largeur comme dans le tiroir du nouvel en-tête. */
+  .navbar_op.thp .nav_menu .mobile-margin-top-10.desktop {
+    display: block;
+  }
+
+  .navbar_op.thp .nav_menu .thpnavbarlogincta {
+    display: block;
+    width: 100%;
+    background-color: var(--light-ivory);
+    color: var(--dark_green);
+    text-align: center;
+  }
 }
 
 /* Menu ouvert : le chat Brevo ne passe pas devant (même règle que le nouvel en-tête). */

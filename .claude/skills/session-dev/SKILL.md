@@ -302,6 +302,20 @@ Les règles qui vont avec :
   nouveau tag `prod/*`). **Puis merger la PR dans `main`** en merge commit, jamais squash ; résoudre ici
   un conflit éventuel, après le déploiement ; attendre *Deploy Staging* vert et vérifier que le correctif
   tient. Ne pas promouvoir preprod : elle recevra le correctif à la prochaine promotion normale.
+  Trois pièges de cette voie, tous tombés le 2026-11-30 (`dev_ops:docs/RUNBOOK.md` § 3.2 bis et § 5) :
+  1. **La prod bouge pendant qu'on travaille.** Le mode `build` ne compare pas la branche à la prod : une
+     branche coupée d'un tag `prod/*` dépassé **retire** de la prod ce qui a été promu depuis. Juste avant
+     le *Run workflow*, relire le tag courant (`git fetch --tags`, puis le dernier `prod/*`) ; s'il n'est
+     plus un ancêtre de la branche, `git merge prod/<courant>`, vérifier que `git diff prod/<courant>
+     --stat` ne liste que le correctif, rejouer les contrôles, pousser, puis seulement déployer.
+  2. **Une PR en conflit avec `main` ne reçoit aucune CI**, et fusionner `main` avant le build
+     embarquerait en prod des chantiers non promus. Jouer alors en local ce que la CI joue (`flutter
+     analyze`, `flutter test`, `flutter build web`, `scripts/ci/check-bundle-budget.sh
+     build/web/main.dart.js 3100000`) sur le commit à déployer, et le dire dans le « Fermé ».
+  3. **`main` exige une branche à jour, et le merge automatique est fermé sur le dépôt.** Après le build :
+     `git merge origin/main` dans la branche, vérifier que `git diff origin/main --stat` ne liste que le
+     correctif (une fusion sans conflit peut poser deux fois un bloc présent en prod par copie et dans
+     `main`), contrôles, push, CI verte, puis merger. Si `main` a encore avancé pendant la CI, recommencer.
 - **`elsee_functions_v2`** et **`internal_tool`** : merger la PR (merge commit, comme les autres PR du
   dépôt). Le merge est le déploiement : attendre le run vert.
 

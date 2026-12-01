@@ -66,11 +66,16 @@
       };
     });
 
+    // « Réflexologue » → « reflexologue » : la recherche ignore accents, majuscules et
+    // espaces autour de la saisie (« reflexologue » doit trouver « Réflexologue »).
+    const sansAccents = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
     function renderOptions(filter = "") {
       optionsWrapper.innerHTML = "";
 
+      const recherche = sansAccents(filter.trim());
       const filtered = options.filter(option =>
-        option.label.toLowerCase().includes(filter.toLowerCase())
+        sansAccents(option.label).includes(recherche)
       );
 
       if (!filtered.length) {

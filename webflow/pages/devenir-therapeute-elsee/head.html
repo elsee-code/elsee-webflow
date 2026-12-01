@@ -1,7 +1,55 @@
 <!-- Formulaire praticien (devenir-therapeute.js), collé en ligne : le formulaire ne dépend pas de jsDelivr -->
 <script>{{inline:devenir-therapeute.js}}</script>
 
+<!-- Menu de la page, aligné sur le nouvel en-tête (menu-therapeute.js) -->
+<script src="{{jsdelivr:menu-therapeute.js}}" integrity="{{sri:menu-therapeute.js}}" crossorigin="anonymous" defer></script>
+
 <style>
+/* Menu de la page (.navbar_op.thp), aligné sur le nouvel en-tête. menu-therapeute.js pose
+   is-scrolled dès qu'on quitte le haut de la page et is-open quand le menu est ouvert : la barre
+   passe en vert foncé, logo, liens et burger en clair. Le !important passe devant le fond blanc
+   que l'interaction Webflow de défilement écrit dans l'attribut style. */
+.navbar_op.thp {
+  transition: background-color .3s;
+}
+
+.navbar_op.thp.is-scrolled,
+.navbar_op.thp.is-open {
+  background-color: var(--dark_green) !important;
+  box-shadow: none;
+}
+
+.navbar_op.thp.is-scrolled .main_logo_navbar,
+.navbar_op.thp.is-open .main_logo_navbar {
+  display: none;
+}
+
+.navbar_op.thp.is-scrolled .main_logo_navbar.is-clair,
+.navbar_op.thp.is-open .main_logo_navbar.is-clair {
+  display: block;
+}
+
+.navbar_op.thp.is-scrolled .nav_link.thp,
+.navbar_op.thp.is-scrolled .thpnavbarlogincta {
+  color: var(--lighty_green);
+}
+
+.navbar_op.thp.is-scrolled .mm_burger_barre,
+.navbar_op.thp.is-open .mm_burger_barre {
+  background-color: var(--light-ivory);
+}
+
+/* Le burger fait déjà 44 px de côté : sans ce retrait, la marge du bouton d'origine s'y ajoute et
+   la barre monte à 92 px sur tablette. */
+.navbar_op.thp .menu-button-thp {
+  padding: 0;
+}
+
+/* Menu ouvert : le chat Brevo ne passe pas devant (même règle que le nouvel en-tête). */
+html.elsee-menu-ouvert #brevo-conversations {
+  display: none !important;
+}
+
 .cms-dropdown__options {
   width: 100%;
 }

@@ -96,7 +96,7 @@
           hiddenInput.value = option.value;
           hiddenId.value = option.id;
 
-          panel.style.display = "none";
+          afficherPanneau(false);
           searchInput.value = "";
           renderOptions();
         });
@@ -105,12 +105,55 @@
       });
     }
 
+    // Sur téléphone, le panneau s'ouvrait sous le champ, hors de l'écran : sur 664 px de haut, la
+    // liste commençait à 659 px, et clavier ouvert le champ de recherche sortait aussi. PostHog,
+    // 30 jours au 2026-12-01 : 78 visites sur téléphone ouvrent la liste, 42 choisissent un métier
+    // (ordinateur : 88 et 72). Sous 768 px, le panneau ouvert se pose donc en haut de la zone
+    // visible (visualViewport : au-dessus du clavier) et la liste prend la hauteur qui reste, six
+    // lignes au plus, pour que le reste de la popin reste touchable et referme le panneau.
+    const TELEPHONE = window.matchMedia("(max-width: 767px)");
+    const MARGE = 12;
+    const HAUTEUR_OPTION = 48;
+
+    function placerPanneau() {
+      if (panel.style.display !== "block" || !TELEPHONE.matches) {
+        ["position", "top", "left", "right", "width"].forEach(function (propriete) {
+          panel.style.removeProperty(propriete);
+        });
+        optionsWrapper.style.removeProperty("max-height");
+        return;
+      }
+
+      const vue = window.visualViewport;
+      const haut = vue ? vue.offsetTop : 0;
+      const hauteur = vue ? vue.height : window.innerHeight;
+
+      panel.style.position = "fixed";
+      panel.style.top = haut + MARGE + "px";
+      panel.style.left = MARGE + "px";
+      panel.style.right = MARGE + "px";
+      panel.style.width = "auto";
+
+      // Ce que le panneau porte en plus de la liste : ses marges et le champ de recherche.
+      const horsListe = panel.offsetHeight - optionsWrapper.offsetHeight;
+      const place = hauteur - 2 * MARGE - horsListe;
+      optionsWrapper.style.maxHeight =
+        Math.max(2 * HAUTEUR_OPTION, Math.min(place, 6 * HAUTEUR_OPTION)) + "px";
+    }
+
+    function afficherPanneau(ouvert) {
+      panel.style.display = ouvert ? "block" : "none";
+      placerPanneau();
+    }
+
     toggle.addEventListener("click", function () {
       const isOpen = panel.style.display === "block";
-      panel.style.display = isOpen ? "none" : "block";
+      afficherPanneau(!isOpen);
 
       if (!isOpen) {
-        searchInput.focus();
+        // Sur téléphone le panneau est déjà placé dans la zone visible : sans preventScroll, iOS
+        // fait défiler la page pour amener le champ en vue et le panneau fixe sort de l'écran.
+        searchInput.focus({ preventScroll: TELEPHONE.matches });
       }
     });
 
@@ -120,9 +163,16 @@
 
     document.addEventListener("click", function (e) {
       if (!e.target.closest(".cms-dropdown")) {
-        panel.style.display = "none";
+        afficherPanneau(false);
       }
     });
+
+    // Le clavier qui s'ouvre ou se ferme, la rotation de l'écran : le panneau suit la zone visible.
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", placerPanneau);
+      window.visualViewport.addEventListener("scroll", placerPanneau);
+    }
+    window.addEventListener("resize", placerPanneau);
 
     renderOptions();
 

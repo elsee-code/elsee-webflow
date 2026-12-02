@@ -1,0 +1,33 @@
+<!-- Bloc Embed de la page /avantages (refonte du 2026-12-02), posé après la FAQ, avant contact_section : remplacer tout son contenu par ce qui suit. -->
+
+<style>
+/* Les panneaux non choisis : l'attribut hidden doit gagner sur le display:flex de la classe Webflow. */
+.av-panneau[hidden] { display: none !important; }
+
+/* Bandeau de logos : défilement continu, en pause au survol et au clavier, bords fondus. */
+@keyframes av-defile { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.av-defile { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.av-defile-anime { animation: av-defile 50s linear infinite; }
+.av-defile:hover .av-defile-anime, .av-defile:focus-within .av-defile-anime { animation-play-state: paused; }
+
+/* Carte « Montant estimé » qui flotte devant le téléphone. */
+@keyframes av-flotte { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.015); } }
+.av-ar { animation: av-flotte 5s cubic-bezier(.45, 0, .55, 1) infinite; }
+
+/* Illustrations qui s'animent au survol de leur carte. */
+.av-lift:hover .av-illu-96, .av-carte:hover .av-illu-112 { transform: scale(1.06) rotate(-3deg); }
+
+/* FAQ en <details> : sans le triangle du navigateur, le + tourne en × à l'ouverture. */
+.av-faq-q::-webkit-details-marker { display: none; }
+.av-faq-item[open] .av-faq-plus { transform: rotate(45deg); }
+
+/* Focus visible au clavier. */
+.av-btn:focus-visible, .av-tab:focus-visible, .av-chip:focus-visible, .av-faq-q:focus-visible, .av-defile-lien:focus-visible, .av-marque:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #29413d; }
+
+@media (prefers-reduced-motion: reduce) {
+  .av-defile-anime, .av-ar { animation: none; }
+  .av-defile { overflow-x: auto; }
+  .av-lift, .av-illu-96, .av-illu-112, .av-faq-plus { transition: none; }
+}
+</style>
+<script src="{{jsdelivr:avantages.js}}" integrity="{{sri:avantages.js}}" crossorigin="anonymous" defer></script>

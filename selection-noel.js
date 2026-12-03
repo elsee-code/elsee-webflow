@@ -13,6 +13,11 @@
 //     carte [data-noel-carte][data-sn-slug] par produit. Le script filtre (envie, budget), trie,
 //     montre 12 cartes puis « Voir plus », place la carte cadeau ([data-noel-modele-cadeau],
 //     clonée) en 6e position puis toutes les 10 cartes, et remplit l'aperçu ([data-noel-apercu]).
+//   - Aperçu en popin : au démarrage, chaque aperçu quitte son catalogue pour un voile
+//     ([data-noel-popin]) posé en fin de <body>, seul élément que ce script crée avec la carte
+//     cadeau clonée. Un clic sur un produit ouvre le voile du catalogue cliqué ; la croix, le fond,
+//     Échap et le geste retour le ferment. Dans le Designer, l'aperçu reste à sa place, masqué.
+//     Le style de la popin est dans le bloc Embed de styles (selection-noel-styles.html).
 //   - Sections fixes : les tuiles du guide ([data-sn-clic="needPick.stress"], « budgetPick.b1 »)
 //     filtrent le catalogue ; leur nombre d'idées est recompté ; le bandeau de logos
 //     ([data-noel-defile]) est doublé pour boucler.
@@ -239,11 +244,10 @@
       el.setAttribute("aria-pressed", oui ? "true" : "false");
     }
 
-    function remplirApercu(cat, p) {
-      var ap = cat.querySelector("[data-noel-apercu]");
-      if (!ap) return;
+    function remplirApercu(ap, p) {
       montrer(ap, !!p);
       if (!p) return;
+      ap.setAttribute("aria-label", p.name + ", " + p.brand);
       var img = ap.querySelector('[data-sn-a="img"]');
       if (img) {
         img.removeAttribute("srcset");
@@ -310,13 +314,114 @@
         tous(cat, "[data-sn-budget-puce]").forEach(function (b) { activer(b, etat.budget === b.getAttribute("data-sn-budget-puce")); });
         tous(cat, "select[data-sn-tri]").forEach(function (s) { s.value = etat.sort; });
         tous(cat, "select[data-sn-budget-select]").forEach(function (s) { s.value = etat.budget; });
-        remplirApercu(cat, sel);
       });
+      popins.forEach(function (po) {
+        var oui = !!sel && po.variante === vue;
+        if (oui) remplirApercu(po.ap, sel);
+        basculer(po, oui);
+      });
+    }
+
+    // --- Aperçu en popin ---------------------------------------------------------------------
+    var vue = null; // catalogue d'où la popin a été ouverte : "bureau" ou "mobile"
+    var ouverte = null;
+    var retourFocus = null; // le lien du produit cliqué, qui reprend le focus à la fermeture
+    var entreeHistorique = false;
+    var popins = [];
+    catalogues.forEach(function (cat) {
+      var ap = cat.querySelector("[data-noel-apercu]");
+      if (!ap) return;
+      var voile = document.createElement("div");
+      voile.setAttribute("data-noel-popin", "");
+      voile.hidden = true;
+      ap.setAttribute("role", "dialog");
+      ap.setAttribute("aria-modal", "true");
+      ap.setAttribute("tabindex", "-1");
+      voile.appendChild(ap);
+      document.body.appendChild(voile);
+      // Un clic sur le fond (hors de l'aperçu) ou sur la croix ferme.
+      voile.addEventListener("click", function (e) {
+        if (e.target === voile || e.target.closest("[data-sn-a='fermer']")) {
+          e.preventDefault();
+          setState({ sel: null });
+        }
+      });
+      popins.push({ variante: cat.getAttribute("data-noel-catalogue"), voile: voile, ap: ap });
+    });
+
+    function basculer(po, oui) {
+      if (oui === (ouverte === po)) return; // déjà dans l'état voulu
+      if (oui) {
+        ouverte = po;
+        po.voile.hidden = false;
+        document.documentElement.style.overflow = "hidden";
+        document.addEventListener("keydown", auClavier);
+        window.addEventListener("popstate", auRetour);
+        // Le geste retour ferme la popin : une entrée d'historique, à la même adresse.
+        try {
+          history.pushState({ elseeNoelApercu: true }, "");
+          entreeHistorique = true;
+        } catch (err) {
+          entreeHistorique = false;
+        }
+        void po.voile.offsetWidth; // départ de la transition
+        po.voile.classList.add("is-open");
+        po.ap.scrollTop = 0;
+        po.ap.focus({ preventScroll: true });
+        return;
+      }
+      ouverte = null;
+      po.voile.classList.remove("is-open");
+      po.voile.hidden = true;
+      document.documentElement.style.overflow = "";
+      document.removeEventListener("keydown", auClavier);
+      window.removeEventListener("popstate", auRetour);
+      if (entreeHistorique) {
+        entreeHistorique = false;
+        if (history.state && history.state.elseeNoelApercu) history.back();
+      }
+      // offsetParent est nul pour un lien retiré de la page ou masqué : il ne reprend pas le focus.
+      if (retourFocus && retourFocus.offsetParent !== null) {
+        retourFocus.focus({ preventScroll: true });
+      }
+    }
+
+    // Échap ferme ; Tab et Maj+Tab restent dans la popin. Écouté seulement popin ouverte.
+    function auClavier(e) {
+      if (e.key === "Escape") {
+        setState({ sel: null });
+        return;
+      }
+      if (e.key !== "Tab") return;
+      var focusables = tous(ouverte.ap, "a[href], button").filter(function (x) { return x.offsetParent !== null; });
+      if (!focusables.length) return;
+      var premier = focusables[0];
+      var dernier = focusables[focusables.length - 1];
+      if (e.shiftKey && (document.activeElement === premier || document.activeElement === ouverte.ap)) {
+        e.preventDefault();
+        dernier.focus();
+      } else if (!e.shiftKey && document.activeElement === dernier) {
+        e.preventDefault();
+        premier.focus();
+      }
+    }
+
+    function auRetour() {
+      entreeHistorique = false; // le navigateur vient de quitter l'entrée
+      setState({ sel: null });
+    }
+
+    // Passage bureau ↔ mobile popin ouverte : l'autre catalogue prend la main, la popin se ferme.
+    if (window.matchMedia) {
+      var largeur = window.matchMedia("(max-width: 767px)");
+      var auChangement = function () { if (etat.sel) setState({ sel: null }); };
+      if (largeur.addEventListener) largeur.addEventListener("change", auChangement);
+      else if (largeur.addListener) largeur.addListener(auChangement);
     }
 
     // Clics : puces, tri, aperçu, « Voir plus », remises à zéro, tuiles du guide.
     page.addEventListener("click", function (e) {
-      var el = e.target.closest("[data-sn-envie], [data-sn-budget-puce], [data-sn-ouvrir], [data-sn-voir-plus], [data-sn-reset], [data-sn-a='fermer'], [data-sn-clic]");
+      var el = e.target.closest("[data-sn-envie], [data-sn-budget-puce], [data-sn-ouvrir], [data-sn-voir-plus], [data-sn-reset], [data-sn-clic]");
       if (!el || !page.contains(el)) return;
       var mobile = !!el.closest('[data-noel-catalogue="mobile"]');
       if (el.hasAttribute("data-sn-envie") || el.hasAttribute("data-sn-budget-puce")) {
@@ -329,19 +434,18 @@
         setState(o);
       } else if (el.hasAttribute("data-sn-ouvrir")) {
         e.preventDefault();
+        // Le lien vise #apercu : sans cet arrêt, le script de Webflow ajoute l'ancre à l'adresse et fait défiler la page.
+        e.stopPropagation();
         var carte = el.closest("[data-noel-carte]");
+        vue = mobile ? "mobile" : "bureau";
+        retourFocus = el;
         setState({ sel: carte ? carte.getAttribute("data-sn-slug") : null });
-        var ap = el.closest("[data-noel-catalogue]").querySelector("[data-noel-apercu]");
-        if (ap && ap.scrollIntoView) ap.scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (el.hasAttribute("data-sn-voir-plus")) {
         e.preventDefault();
         setState({ shown: etat.shown + PAR_PAGE });
       } else if (el.hasAttribute("data-sn-reset")) {
         e.preventDefault();
         setState({ need: "all", budget: "all", shown: PAR_PAGE });
-      } else if (el.getAttribute("data-sn-a") === "fermer") {
-        e.preventDefault();
-        setState({ sel: null });
       } else {
         // Tuiles du guide : elles gardent leur lien d'ancre vers le catalogue.
         var m = /^(needPick|budgetPick)\.(\w+)$/.exec(el.getAttribute("data-sn-clic"));

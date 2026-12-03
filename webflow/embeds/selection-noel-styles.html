@@ -27,6 +27,19 @@
 .sn-page summary::-webkit-details-marker{display:none}
 [data-noel-plus]{transition:transform 150ms ease}
 .sn-page details[open] [data-noel-plus]{transform:rotate(45deg)}
+/* Aperçu d'un produit en popin : selection-noel.js pose chaque aperçu dans un voile en fin de <body>.
+   Fenêtre centrée sur ordinateur, panneau qui monte du bas sur mobile (comme bandeau-freemium.js). */
+[data-noel-popin]{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(20,32,30,.55);opacity:0;transition:opacity .25s}
+[data-noel-popin][hidden]{display:none}
+[data-noel-popin].is-open{opacity:1}
+[data-noel-popin] [data-noel-apercu]{position:relative;box-sizing:border-box;width:min(960px,100%);max-height:100%;margin:0;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 48px rgba(0,0,0,.25);transform:translateY(16px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+[data-noel-popin].is-open [data-noel-apercu]{transform:none}
+[data-noel-popin] [data-noel-apercu]:focus{outline:none}
+@media (max-width:767px){
+[data-noel-popin]{align-items:flex-end;padding:24px 0 0}
+[data-noel-popin] [data-noel-apercu]{width:100%;border-bottom-width:0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(100%)}
+}
+@media (prefers-reduced-motion:reduce){[data-noel-popin],[data-noel-popin] [data-noel-apercu]{transition:none}}
 /* Rangées qui défilent au doigt (mobile) */
 [data-noel-rail]{scrollbar-width:none}
 [data-noel-rail]::-webkit-scrollbar{display:none}

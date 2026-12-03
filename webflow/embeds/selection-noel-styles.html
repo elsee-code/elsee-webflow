@@ -1,0 +1,34 @@
+<!-- Sélection bien-être Noël, ce que Webflow ne règle pas dans ses classes : premier bloc Embed de la page
+     /selection-bien-etre-noel-2026. Les sections sont des éléments Webflow natifs (classes noel-*) ;
+     ces règles visent leurs attributs data-noel-* (animations, défilement des logos, textes bornés,
+     questions dépliables) et les ancres sous l'en-tête fixe du site. -->
+<style>
+/* Liste de collection masquée : la source des données du catalogue */
+[data-sn-source]{display:none}
+/* Ancres sous l'en-tête fixe du site (menu-principal.js) : en descendant, il ne garde que sa rangée principale */
+.sn-page [id]{scroll-margin-top:96px}
+@media (max-width:767px){.sn-page [id]{scroll-margin-top:88px}}
+/* Illustrations qui flottent */
+[data-noel-flotte]{animation:elsee-flotte 7s ease-in-out infinite;transform-origin:50% 40%}
+[data-noel-flotte="b"]{animation-duration:9s;animation-delay:-3s}
+[data-noel-flotte="c"]{animation-duration:8s;animation-delay:-5s}
+@keyframes elsee-flotte{0%,100%{translate:0 0;rotate:-16deg}50%{translate:0 -8px;rotate:16deg}}
+/* Bandeau de logos : la liste est doublée par selection-noel.js, puis défile d'une demi-largeur */
+[data-noel-defile]{animation:elsee-defile 45s linear infinite}
+[data-noel-defile="m"]{animation-duration:40s}
+[data-noel-defile-zone]:hover [data-noel-defile]{animation-play-state:paused}
+@keyframes elsee-defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){[data-noel-flotte],[data-noel-defile]{animation:none}}
+/* Textes bornés à une ou deux lignes */
+[data-noel-clamp="1"]{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-noel-clamp="2"]{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Questions dépliables */
+.sn-page summary{list-style:none;cursor:pointer}
+.sn-page summary::-webkit-details-marker{display:none}
+[data-noel-plus]{transition:transform 150ms ease}
+.sn-page details[open] [data-noel-plus]{transform:rotate(45deg)}
+/* Rangées qui défilent au doigt (mobile) */
+[data-noel-rail]{scrollbar-width:none}
+[data-noel-rail]::-webkit-scrollbar{display:none}
+[data-noel-rail]::after{content:"";flex:0 0 10px}
+</style>

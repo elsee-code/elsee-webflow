@@ -191,9 +191,9 @@
   // géolocalisation), pour que le chiffre affiché soit celui qu'on trouve en ouvrant l'annuaire.
   // Valeurs publiques par construction (CLAUDE.md, invariant 1) : identifiant d'application et clé
   // de recherche en lecture seule, les mêmes qu'algolia-search.js.
-  var ALGOLIA_APP_ID = 'DRTSPIHOUM';
-  var ALGOLIA_SEARCH_KEY = '137b70e88a3288926c97a689cdcf4048';
-  var ALGOLIA_INDEX_NAME = 'elsee_index';
+  var ALGOLIA_APP_ID = "DRTSPIHOUM";
+  var ALGOLIA_SEARCH_KEY = "137b70e88a3288926c97a689cdcf4048";
+  var ALGOLIA_INDEX_NAME = "elsee_index";
   var FILTRE_VISIBILITE = 'NOT show_search:true';
 
   function initComptes() {

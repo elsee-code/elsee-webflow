@@ -42,6 +42,7 @@
 .av-feuille-fond { position: absolute; inset: 0; background: rgba(16, 32, 29, 0.25); }
 @keyframes av-deroule { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .av-feuille-panneau { position: absolute; top: var(--av-liste-haut, 80px); left: 16px; right: 16px; max-height: calc(100vh - var(--av-liste-haut, 80px) - 16px); overflow-y: auto; padding: 8px; border-radius: 20px; background: #ffffff; color: #29413d; font-family: Montserrat, Arial, sans-serif; box-shadow: 0 16px 40px rgba(16, 32, 29, 0.25); animation: av-deroule 180ms cubic-bezier(.2, .8, .2, 1); }
+.av-feuille-panneau:focus { outline: none; }
 .av-feuille-liste { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .av-feuille-choix { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: #ffffff; color: #29413d; font-family: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
 .av-feuille-choix[aria-current="true"] { background: #29413d; border-color: #29413d; color: #f6faef; }

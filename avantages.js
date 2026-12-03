@@ -109,7 +109,7 @@
       feuille.hidden = true;
       // Liste déroulante ancrée sous le bouton : elle s'ouvre là où on a touché.
       feuille.innerHTML = '<div class="av-feuille-fond" data-fermer></div>' +
-        '<div class="av-feuille-panneau" role="dialog" aria-modal="true" aria-label="Choisir une catégorie">' +
+        '<div class="av-feuille-panneau" role="dialog" aria-modal="true" aria-label="Choisir une catégorie" tabindex="-1">' +
         '<ul class="av-feuille-liste"></ul></div>';
       var liste = feuille.querySelector('.av-feuille-liste');
       onglets.forEach(function (o) {
@@ -131,32 +131,37 @@
       });
       document.body.appendChild(feuille);
 
-      var ouvrir = function () {
+      // Au doigt ou à la souris, le focus va sur la liste elle-même, sans anneau ; au clavier
+      // (clic synthétique, event.detail === 0), il va sur la catégorie courante, anneau visible.
+      var ouvrir = function (clavier) {
         feuille.style.setProperty('--av-liste-haut', Math.round(bouton.getBoundingClientRect().bottom + 8) + 'px');
         feuille.hidden = false;
         bouton.setAttribute('aria-expanded', 'true');
         document.documentElement.classList.add('av-feuille-ouverte');
         var courant = feuille.querySelector('[aria-current="true"]') || feuille.querySelector('[data-choix]');
-        if (courant) courant.focus();
+        var cible = clavier && courant ? courant : feuille.querySelector('.av-feuille-panneau');
+        cible.focus({ preventScroll: true });
       };
       var fermer = function (rendreFocus) {
         if (feuille.hidden) return;
         feuille.hidden = true;
         bouton.setAttribute('aria-expanded', 'false');
         document.documentElement.classList.remove('av-feuille-ouverte');
-        if (rendreFocus) bouton.focus();
+        if (rendreFocus) bouton.focus({ preventScroll: true });
       };
-      bouton.addEventListener('click', function () {
-        if (feuille.hidden) ouvrir();
-        else fermer(true);
+      bouton.addEventListener('click', function (e) {
+        var clavier = e.detail === 0;
+        if (feuille.hidden) ouvrir(clavier);
+        else fermer(clavier);
       });
       feuille.addEventListener('click', function (e) {
+        var clavier = e.detail === 0;
         var choix = e.target.closest('[data-choix]');
         if (choix) {
-          fermer(true);
+          fermer(clavier);
           choisir(choix.getAttribute('data-choix'), false, true);
         } else if (e.target.closest('[data-fermer]')) {
-          fermer(true);
+          fermer(false);
         }
       });
       document.addEventListener('keydown', function (e) {

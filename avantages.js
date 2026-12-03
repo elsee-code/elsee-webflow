@@ -8,7 +8,7 @@
 //     `hidden` ; sans script, les huit panneaux restent tous visibles, l'un sous l'autre ;
 //   - barre collante : la rangée d'onglets reste sous l'en-tête du site tant qu'on lit la section
 //     « Le détail » ; sur mobile (≤ 767 px), elle devient un bouton « Catégorie » qui ouvre une
-//     feuille de choix (fenêtre modale en bas de l'écran) ;
+//     liste déroulante ancrée juste sous lui (fenêtre modale) ;
 //   - comptes de l'annuaire ([data-av-compte="<type>"]) : le nombre de partenaires de chaque
 //     catégorie est lu en direct dans l'index de l'annuaire ; le chiffre écrit dans Webflow reste
 //     si la requête échoue ;
@@ -21,6 +21,7 @@
   window.__elseeAvantages = true;
 
   var MOBILE = '(max-width: 767px)';
+  var ECART_MOBILE = 12; // px entre l'en-tête et le bouton « Catégorie » collé (même valeur dans l'Embed)
 
   // --- En-tête du site : où s'arrête-t-il à l'écran ? --------------------------------------
   function basEntete() {
@@ -48,8 +49,10 @@
       if (!panneaux || !barre) return;
       var colle = section && section.getBoundingClientRect().top < basEntete();
       if (!colle) return;
-      var repere = (window.matchMedia(MOBILE).matches && bouton ? bouton : barre).getBoundingClientRect();
-      var cible = window.scrollY + panneaux.getBoundingClientRect().top - (basEntete() + repere.height + 16);
+      var mobile = window.matchMedia(MOBILE).matches && bouton;
+      var repere = (mobile ? bouton : barre).getBoundingClientRect();
+      var ecart = mobile ? ECART_MOBILE : 0;
+      var cible = window.scrollY + panneaux.getBoundingClientRect().top - (basEntete() + ecart + repere.height + 16);
       window.scrollTo({ top: Math.max(0, cible) });
     }
 
@@ -104,10 +107,9 @@
       feuille = document.createElement('div');
       feuille.className = 'av-feuille';
       feuille.hidden = true;
+      // Liste déroulante ancrée sous le bouton : elle s'ouvre là où on a touché.
       feuille.innerHTML = '<div class="av-feuille-fond" data-fermer></div>' +
-        '<div class="av-feuille-panneau" role="dialog" aria-modal="true" aria-labelledby="av-feuille-titre">' +
-        '<div class="av-feuille-tete"><p id="av-feuille-titre" class="av-feuille-titre">Choisir une catégorie</p>' +
-        '<button type="button" class="av-feuille-fermer" data-fermer aria-label="Fermer">×</button></div>' +
+        '<div class="av-feuille-panneau" role="dialog" aria-modal="true" aria-label="Choisir une catégorie">' +
         '<ul class="av-feuille-liste"></ul></div>';
       var liste = feuille.querySelector('.av-feuille-liste');
       onglets.forEach(function (o) {
@@ -130,6 +132,7 @@
       document.body.appendChild(feuille);
 
       var ouvrir = function () {
+        feuille.style.setProperty('--av-liste-haut', Math.round(bouton.getBoundingClientRect().bottom + 8) + 'px');
         feuille.hidden = false;
         bouton.setAttribute('aria-expanded', 'true');
         document.documentElement.classList.add('av-feuille-ouverte');
@@ -143,7 +146,10 @@
         document.documentElement.classList.remove('av-feuille-ouverte');
         if (rendreFocus) bouton.focus();
       };
-      bouton.addEventListener('click', ouvrir);
+      bouton.addEventListener('click', function () {
+        if (feuille.hidden) ouvrir();
+        else fermer(true);
+      });
       feuille.addEventListener('click', function (e) {
         var choix = e.target.closest('[data-choix]');
         if (choix) {
@@ -166,7 +172,7 @@
         attente = false;
         var haut = basEntete();
         document.documentElement.style.setProperty('--av-haut-entete', haut + 'px');
-        var colle = barre.getBoundingClientRect().top <= haut + 1 || bouton.getBoundingClientRect().top <= haut + 1;
+        var colle = barre.getBoundingClientRect().top <= haut + 1 || bouton.getBoundingClientRect().top <= haut + ECART_MOBILE + 1;
         barre.classList.toggle('av-colle', colle && !!section && section.getBoundingClientRect().top < haut);
         bouton.classList.toggle('av-colle', colle && !!section && section.getBoundingClientRect().top < haut);
       };

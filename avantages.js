@@ -197,15 +197,17 @@
 
   // --- Comptes de l'annuaire, en direct -----------------------------------------------------
   // Qui est visible se décide côté backend (dev_ops D17 : « Une seule condition d'éligibilité par
-  // entité, lue par les deux maillons. »). Ce script n'ajoute aucune règle : il compte avec le
-  // filtre de visibilité de l'annuaire lui-même (algolia-search.js, getVisibilityFilter, sans
-  // géolocalisation), pour que le chiffre affiché soit celui qu'on trouve en ouvrant l'annuaire.
+  // entité, lue par les deux maillons. »). Ce script n'ajoute aucune règle : il reprend les deux
+  // filtres de visibilité de l'annuaire (algolia-search.js, getVisibilityFilter), sans lieu
+  // « NOT show_search:true » et avec un lieu « NOT show_home:true », et compte toute fiche visible
+  // dans l'un ou l'autre : les salles de sport, masquées sans lieu, apparaissent dès qu'on en donne
+  // un. Relevé du 2026-12-03 : 3 163 fiches, dont 1 196 en sport, autant que l'index entier.
   // Valeurs publiques par construction (CLAUDE.md, invariant 1) : identifiant d'application et clé
   // de recherche en lecture seule, les mêmes qu'algolia-search.js.
   var ALGOLIA_APP_ID = "DRTSPIHOUM";
   var ALGOLIA_SEARCH_KEY = "137b70e88a3288926c97a689cdcf4048";
   var ALGOLIA_INDEX_NAME = "elsee_index";
-  var FILTRE_VISIBILITE = 'NOT show_search:true';
+  var FILTRE_VISIBILITE = 'NOT show_search:true OR NOT show_home:true';
 
   function initComptes() {
     var cibles = document.querySelectorAll('[data-av-compte]');

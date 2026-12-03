@@ -267,12 +267,17 @@
       tous(ap, '[data-sn-a="lien"]').forEach(function (a) {
         a.href = p.lien;
         a.textContent = "Acheter chez " + p.brand;
-        a.target = "_blank";
         a.rel = "sponsored noopener";
       });
       tous(ap, '[data-sn-a="page"]').forEach(function (a) {
         montrer(a, !!p.page);
         if (p.page) a.href = p.page;
+      });
+      // Les liens qui quittent la fiche (vers la marque ou vers Elsee) s'ouvrent dans un nouvel onglet.
+      tous(ap, "a[href]").forEach(function (a) {
+        if (a.getAttribute("href").charAt(0) === "#") return;
+        a.target = "_blank";
+        if (!/\bnoopener\b/.test(a.rel)) a.rel = (a.rel + " noopener").trim();
       });
     }
 

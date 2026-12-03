@@ -159,7 +159,7 @@ Source unique : `dev_ops:claude/` ; copie dans `.claude/` par `dev_ops:claude/sy
 (`--check` refuse une copie qui diverge). **Ne rien modifier dans `.claude/` sur place.** Stack allégée (D33) : `onboarding`, `paywalls`, `skill-creator` et `find-skills` ne sont pas copiés
 (`dev_ops:claude/per-repo/elsee-webflow/.sync-exclude`) ; les skills CRO du site public restent, sous les
 garde-fous de D30 ; `marketing-psychology` (D112) les rejoint, conseiller lui aussi : tout levier sert si
-le fait avancé est vrai, un modèle est une hypothèse à tester ; `unlazy` (D63) est posé comme ailleurs. Directives
+le fait avancé est vrai, un modèle est une hypothèse à tester ; `unlazy` (D63) est posé comme ailleurs. Les trois skills GSAP de D127 (`gsap-core`, `gsap-scrolltrigger`, `gsap-performance`) ne sont posés qu'ici et dans `dev_ops` : ils disent comment coder une animation du site, jamais laquelle faire (maquette ou demande écrite), sous les huit règles de `.claude/skills/gsap-core/references/garde-fous-elsee.md` : GSAP chargé seulement sur les pages qui animent (jsDelivr, version exacte, `integrity`, `defer`), rien de caché en haut de page, `transform` et `opacity` seuls, `prefers-reduced-motion`, page lisible sans GSAP, PageSpeed Insights avant et après dans la PR. Directives
 permanentes (stop-slop, task-observer, mem, code-simplifier, sous-agents en parallèle de D63, activation autonome de `session-dev`, `unlazy` et `webapp-testing` sur déclencheur, D66) injectées par le hook `SessionStart` ;
 revue de sécurité automatique par le plugin `security-guidance`, avec les règles de ce dépôt dans
 `.claude/claude-security-guidance.md`. Détail : `dev_ops:claude/README.md`.

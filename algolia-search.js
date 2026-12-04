@@ -1552,6 +1552,11 @@ function buildCardHTML(hit) {
 
     // 8. START ---------------------------------------------------------------
     ensureNewPartnerCSS();
+    // Une requête Algolia qui échoue (réseau, 404) émet « error » : sans écouteur, instantsearch la
+    // relance en exception non attrapée (« Uncaught, unspecified "error" event »).
+    search.on("error", function (e) {
+      console.warn("[annuaire] Algolia :", (e && e.error && e.error.message) || e);
+    });
     search.start();
 // === Index direct (requêtes secondaires sans géoloc) ===
 var rawIndex = null;

@@ -380,6 +380,11 @@ window.addEventListener("DOMContentLoaded", function () {
     }
 
     // 13. LANCEMENT -----------------------------------------------------------
+    // Une requête Algolia qui échoue (réseau, 404) émet « error » : sans écouteur, instantsearch la
+    // relance en exception non attrapée (« Uncaught, unspecified "error" event »).
+    search.on("error", function (e) {
+      console.warn("[reseau-elsee] Algolia :", (e && e.error && e.error.message) || e);
+    });
     search.start();
     setupSearchDropdown();
     setupSuggestionClicks();

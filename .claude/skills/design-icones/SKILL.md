@@ -48,8 +48,9 @@ intégrations mobiles, les images générées par IA. Ses pages, dans l'ordre du
    (le style, les formats, Figma) puis [`methode.md`](https://github.com/elsee-code/dev_ops/blob/main/design/icones/methode.md)
    (les étapes, les refus déjà essuyés, les pièges). Si `dev_ops` est rattaché, les lire sur le disque
    (`/home/user/dev_ops/design/icones/`). Sur claude.ai (Claude Design compris), ils sont dans le dossier
-   `references/` de ce skill, avec `prompts-3d.md` et `icones.json`. Sinon, par le lien.
-2. **Chercher si l'icône existe** dans `design/icones/sources/icones.json` (27 thèmes au 2026-11-23). Une
+   `references/` de ce skill, avec `prompts-3d.md`, `icones.json`, `interface.json` et `app.md` (le README
+   de `design/app/`). Sinon, par le lien.
+2. **Chercher si l'icône existe** dans `design/icones/sources/icones.json` (55 thèmes au 2026-12-02). Une
    icône existante se reprend, et se dit reprise.
 
 ## Les règles qui ne bougent pas
@@ -61,6 +62,8 @@ intégrations mobiles, les images générées par IA. Ses pages, dans l'ordre du
   que l'offre ne rembourse pas (pas de lunettes) ; un sujet direct plutôt qu'un symbole indirect.
 - **3D : jamais de pâte à modeler, jamais de jouet**, prompt commun de `sources/prompts-3d.md` recopié tel quel.
 - **Jamais de logo redessiné par l'IA** : son tracé exact, copié du vecteur.
+- **Illustrations de l'app** (téléphones) : règles et outils dans `dev_ops:design/app/README.md`, écran jamais généré.
+- **Icônes d'interface** (menu, fermer…) : droites et géométriques, 24 px seulement, dans `sources/interface.json`.
 
 ## L'ordre de travail
 

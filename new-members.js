@@ -415,6 +415,11 @@ window.addEventListener("DOMContentLoaded", function () {
       helper.search();
     });
 
+    // Une requête Algolia qui échoue (réseau, 404) émet « error » : sans écouteur, instantsearch la
+    // relance en exception non attrapée (« Uncaught, unspecified "error" event »). Le bloc reste vide.
+    search.on("error", function (e) {
+      console.warn("[new-members] Algolia :", (e && e.error && e.error.message) || e);
+    });
     search.start();
   }
 

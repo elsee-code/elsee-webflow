@@ -40,6 +40,8 @@
 [data-noel-popin] [data-noel-apercu]{width:100%;border-bottom-width:0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(100%)}
 }
 @media (prefers-reduced-motion:reduce){[data-noel-popin],[data-noel-popin] [data-noel-apercu]{transition:none}}
+/* Carte produit mobile : « Prix public » et le montant lié au CMS sont sur la même ligne, sans espace entre les deux */
+[data-noel-clamp] > [data-sn-c="prix"]{margin-left:.3em}
 /* Rangées qui défilent au doigt (mobile) */
 [data-noel-rail]{scrollbar-width:none}
 [data-noel-rail]::-webkit-scrollbar{display:none}

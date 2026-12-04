@@ -17,6 +17,11 @@
 // 2. Tiroir (≤ 991 px). Le burger pose is-open sur l'en-tête, .topbar, chaque .mm_dropdown et
 //    les barres du burger. Ces styles sont des combos Webflow « is-open » réglés sur Tablet :
 //    sur desktop, la classe ne change rien.
+// 3. Survol (≥ 992 px, souris seulement). Un panneau du méga-menu s'ouvre au survol de son onglet
+//    et se ferme 250 ms après que la souris l'a quitté, le temps de traverser l'écart jusqu'au
+//    panneau. Le clic marche toujours, et ne referme pas un panneau ouvert au survol. Webflow
+//    garde la main sur l'état : on lui envoie l'événement qu'il écoute (mouseup sur l'onglet).
+//    Écran tactile et tiroir : rien ne change.
 //
 // Les combos is-open, is-scrolled, is-fond-clair et is-hidden n'ont aucun élément qui les porte dans le
 // Designer : ils n'existent que pour ce script. Ne pas les supprimer avec « Clean up ».
@@ -201,6 +206,62 @@
     const auPassageDesktop = function (e) { if (e.matches && ouvert()) basculer(false); };
     if (desktop.addEventListener) desktop.addEventListener("change", auPassageDesktop);
     else desktop.addListener(auPassageDesktop);
+
+    // --- 3. Survol -----------------------------------------------------------
+    // Webflow ouvre et ferme un menu déroulant sur mouseup sur son onglet (relevé le 2026-12-04 :
+    // bloquer mouseup empêche l'ouverture, bloquer click ne change rien). On lui envoie ce même
+    // événement : son état interne, aria-expanded et la fermeture des autres menus restent les siens.
+    const survol = window.matchMedia(DESKTOP + " and (hover: hover) and (pointer: fine)");
+    const DELAI_FERMETURE = 250; // ms
+    const menus = Array.from(entete.querySelectorAll(".mm_dropdown"));
+    let ouvertParSurvol = null; // le menu ouvert au survol, tant que la souris ne l'a pas quitté
+    let envoiInterne = false;
+
+    const estOuvert = function (menu) {
+      const liste = menu.querySelector(".w-dropdown-list");
+      return !!liste && liste.classList.contains("w--open");
+    };
+    // Ouvre (ouvrir = true) ou ferme le menu s'il n'est pas déjà dans cet état.
+    function poserMenu(menu, ouvrir) {
+      const onglet = menu.querySelector(".w-dropdown-toggle");
+      if (!onglet || estOuvert(menu) === ouvrir) return;
+      envoiInterne = true;
+      try {
+        onglet.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, view: window }));
+      } finally {
+        envoiInterne = false;
+      }
+    }
+
+    // Un clic sur l'onglet d'un panneau déjà ouvert au survol le refermerait : on l'en empêche.
+    document.addEventListener("mouseup", function (e) {
+      if (envoiInterne || !survol.matches || !ouvertParSurvol) return;
+      const onglet = e.target.closest && e.target.closest(".w-dropdown-toggle");
+      if (onglet && ouvertParSurvol.contains(onglet) && estOuvert(ouvertParSurvol)) {
+        e.stopImmediatePropagation();
+      }
+    }, true);
+
+    menus.forEach(function (menu) {
+      let minuterie = null;
+      menu.addEventListener("mouseenter", function () {
+        if (!survol.matches) return;
+        clearTimeout(minuterie);
+        menus.forEach(function (autre) {
+          if (autre !== menu) poserMenu(autre, false);
+        });
+        poserMenu(menu, true);
+        ouvertParSurvol = menu;
+      });
+      menu.addEventListener("mouseleave", function () {
+        if (!survol.matches) return;
+        clearTimeout(minuterie);
+        minuterie = setTimeout(function () {
+          poserMenu(menu, false);
+          if (ouvertParSurvol === menu) ouvertParSurvol = null;
+        }, DELAI_FERMETURE);
+      });
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialiser);

@@ -319,6 +319,11 @@ Les règles qui vont avec :
 - **`elsee_functions_v2`** et **`internal_tool`** : merger la PR (merge commit, comme les autres PR du
   dépôt). Le merge est le déploiement : attendre le run vert.
 
+**`webapp`, juste avant la carte** : si la mise en prod change un écran de l'espace client, de l'espace
+pro ou d'un formulaire d'inscription partenaire, mettre à jour l'artefact qui le reproduit
+(`webapp:CLAUDE.md` § 9, après le plan de l'app du § 8 si une route a bougé). La carte ne passe pas
+tant que ce n'est pas fait, ou dit dans le « Fermé » faute d'outils d'artefact.
+
 Puis la carte Notion (§ 1 bis) : la carte citée passe en `Fixed` (bug) ou `Released` (le reste), ou la
 carte de trace est créée avec le même statut. Puis le message **« Fermé »** : ce qui est en prod, le commit ou
 le tag, l'URL, le lien de la carte, et en « direct en prod » le tableau « À surveiller » (§ 4 B). La

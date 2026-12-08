@@ -4,7 +4,7 @@ description: Official GSAP skill for performance — prefer transforms, avoid la
 license: MIT
 ---
 
-> **LOCAL ADDENDUM (Elsee, 2026-12-02, D127).** Les règles de performance de la plateforme complètent ce
+> **LOCAL ADDENDUM (Elsee, 2026-12-02, D133).** Les règles de performance de la plateforme complètent ce
 > fichier et l'emportent en cas d'écart : [`../gsap-core/references/garde-fous-elsee.md`](../gsap-core/references/garde-fous-elsee.md)
 > § 2 et § 3 (GSAP chargé page par page, rien de caché en haut de page, contenu lisible sans GSAP, mesure
 > PageSpeed Insights avant et après, chiffres dans la PR). Ce bloc n'existe pas en amont ; le reste du

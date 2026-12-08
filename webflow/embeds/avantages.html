@@ -1,0 +1,63 @@
+<!-- Bloc Embed de la page /avantages (refonte du 2026-12-02), posé après la FAQ, avant contact_section : remplacer tout son contenu par ce qui suit. -->
+
+<style>
+/* Les panneaux non choisis : l'attribut hidden doit gagner sur le display:flex de la classe Webflow. */
+.av-panneau[hidden] { display: none !important; }
+
+/* Bandeau de logos : défilement continu, en pause au survol et au clavier, bords fondus. */
+@keyframes av-defile { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.av-defile { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.av-defile-anime { animation: av-defile 50s linear infinite; }
+.av-defile:hover .av-defile-anime, .av-defile:focus-within .av-defile-anime { animation-play-state: paused; }
+
+/* Carte « Montant estimé » qui flotte devant le téléphone. */
+@keyframes av-flotte { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.015); } }
+.av-ar { animation: av-flotte 5s cubic-bezier(.45, 0, .55, 1) infinite; }
+
+/* Illustrations qui s'animent au survol de leur carte. */
+.av-lift:hover .av-illu-96, .av-carte:hover .av-illu-112 { transform: scale(1.06) rotate(-3deg); }
+
+/* FAQ en <details> : sans le triangle du navigateur, le + tourne en × à l'ouverture. */
+.av-faq-q::-webkit-details-marker { display: none; }
+.av-faq-item[open] .av-faq-plus { transform: rotate(45deg); }
+
+/* Barre des catégories collée sous l'en-tête du site pendant la lecture de « Le détail ».
+   --av-haut-entete suit le bas de l'en-tête (avantages.js), qui change de hauteur au défilement. */
+.av-onglets { position: sticky; top: var(--av-haut-entete, 0px); z-index: 20; background: #ffffff; padding: 12px 0; margin: -12px 0; }
+.av-onglets.av-colle { box-shadow: 0 0 0 100vmax #ffffff, 0 1px 0 100vmax #e3e8e4; clip-path: inset(0 -100vmax -1px -100vmax); }
+
+/* Mobile : un bouton « Catégorie » collant à la place des huit onglets, 12 px sous l'en-tête
+   (ECART_MOBILE dans avantages.js), qui déroule la liste des catégories juste en dessous. */
+.av-filtre-bouton { display: none; }
+@media (max-width: 767px) {
+  .av-onglets { display: none; }
+  .av-filtre-bouton { position: sticky; top: calc(var(--av-haut-entete, 0px) + 12px); z-index: 20; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 18px; border: 1px solid #29413d; border-radius: 999px; background: #ffffff; color: #29413d; font-family: Montserrat, Arial, sans-serif; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+  .av-filtre-bouton.av-colle { box-shadow: 0 8px 20px rgba(41, 65, 61, 0.18); }
+  .av-filtre-titre { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a8543a; }
+  .av-filtre-valeur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .av-filtre-fleche { font-size: 14px; }
+}
+.av-feuille[hidden] { display: none; }
+.av-feuille { position: fixed; inset: 0; z-index: 2147483002; }
+.av-feuille-fond { position: absolute; inset: 0; background: rgba(16, 32, 29, 0.25); }
+@keyframes av-deroule { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.av-feuille-panneau { position: absolute; top: var(--av-liste-haut, 80px); left: 16px; right: 16px; max-height: calc(100vh - var(--av-liste-haut, 80px) - 16px); overflow-y: auto; padding: 8px; border-radius: 20px; background: #ffffff; color: #29413d; font-family: Montserrat, Arial, sans-serif; box-shadow: 0 16px 40px rgba(16, 32, 29, 0.25); animation: av-deroule 180ms cubic-bezier(.2, .8, .2, 1); }
+.av-feuille-panneau:focus { outline: none; }
+.av-feuille-liste { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.av-feuille-choix { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: #ffffff; color: #29413d; font-family: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.av-feuille-choix[aria-current="true"] { background: #29413d; border-color: #29413d; color: #f6faef; }
+.av-feuille-choix[aria-current="true"] .av-tab-ic { filter: brightness(0) invert(1); }
+.av-feuille-choix .av-tab-ic { width: 20px; height: 20px; flex-shrink: 0; }
+/* Page bloquée derrière la liste : sur html seulement ; sur body, il deviendrait le conteneur du sticky. */
+html.av-feuille-ouverte { overflow: hidden; }
+
+/* Focus visible au clavier. */
+.av-btn:focus-visible, .av-tab:focus-visible, .av-filtre-bouton:focus-visible, .av-feuille-choix:focus-visible, .av-chip:focus-visible, .av-faq-q:focus-visible, .av-defile-lien:focus-visible, .av-marque:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #29413d; }
+
+@media (prefers-reduced-motion: reduce) {
+  .av-defile-anime, .av-ar, .av-feuille-panneau { animation: none; }
+  .av-defile { overflow-x: auto; }
+  .av-lift, .av-illu-96, .av-illu-112, .av-faq-plus { transition: none; }
+}
+</style>
+<script src="{{jsdelivr:avantages.js}}" integrity="{{sri:avantages.js}}" crossorigin="anonymous" defer></script>

@@ -4,7 +4,7 @@ description: Official GSAP skill for ScrollTrigger — scroll-linked animations,
 license: MIT
 ---
 
-> **LOCAL ADDENDUM (Elsee, 2026-12-02, D127).** Avant tout conseil et toute ligne d'animation, lire
+> **LOCAL ADDENDUM (Elsee, 2026-12-02, D133).** Avant tout conseil et toute ligne d'animation, lire
 > [`../gsap-core/references/garde-fous-elsee.md`](../gsap-core/references/garde-fous-elsee.md). L'animation
 > à faire vient d'une maquette ou d'une demande écrite de l'humain (D21 § 6). Ici en particulier : aucun
 > élément du haut de page n'entre en fondu (LCP) ; un `pin` est une exception justifiée dans la PR et testée

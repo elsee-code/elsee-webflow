@@ -1,8 +1,8 @@
-# Garde-fous Elsee pour les animations GSAP (D127)
+# Garde-fous Elsee pour les animations GSAP (D133)
 
 Ce fichier n'existe pas en amont (`greensock/gsap-skills`). Il porte les règles de la plateforme pour
 les trois skills `gsap-core`, `gsap-scrolltrigger` et `gsap-performance`. Il s'applique avant tout conseil
-et avant toute ligne de code d'animation. Source : `dev_ops:decisions/D127-skills-gsap-animation-du-site.md`.
+et avant toute ligne de code d'animation. Source : `dev_ops:decisions/D133-skills-gsap-animation-du-site.md`.
 
 ## 1. Qui décide de l'animation
 
@@ -61,6 +61,6 @@ tomberait, et la page chargerait deux copies de la bibliothèque.
 ## 4. Ce que les skills amont renvoient ailleurs
 
 `gsap-core` et `gsap-scrolltrigger` citent `gsap-timeline`, `gsap-react`, `gsap-plugins`, `gsap-utils` et
-`gsap-frameworks`. Ces skills ne sont pas installés (D127). Un besoin réel passe par `find-skills` et un
+`gsap-frameworks`. Ces skills ne sont pas installés (D133). Un besoin réel passe par `find-skills` et un
 amendement de la fiche. `ScrollSmoother` (défilement lissé) n'est pas retenu : il prend la main sur le
 défilement natif de toute la page.

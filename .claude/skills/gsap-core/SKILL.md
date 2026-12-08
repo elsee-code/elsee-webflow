@@ -4,7 +4,7 @@ description: Official GSAP skill for the core API — gsap.to(), from(), fromTo(
 license: MIT
 ---
 
-> **LOCAL ADDENDUM (Elsee, 2026-12-02, D127).** Avant tout conseil et toute ligne d'animation, lire
+> **LOCAL ADDENDUM (Elsee, 2026-12-02, D133).** Avant tout conseil et toute ligne d'animation, lire
 > [`references/garde-fous-elsee.md`](references/garde-fous-elsee.md). Ce skill dit **comment** coder une
 > animation ; **laquelle** faire vient d'une maquette ou d'une demande écrite de l'humain (D21 § 6). Une
 > session propose, l'humain choisit, puis le code suit `session-dev`. Les huit règles de performance

@@ -187,13 +187,18 @@
         if (!p) { item.style.display = "none"; return; }
         p.items = p.items || {};
         p.items[cat.getAttribute("data-noel-catalogue")] = item;
+        // Produit sans remboursement (montant vide dans le CMS) : ni tag, ni « avec Elsee* », ni ligne « Remboursé ».
+        var rembourse = p.remb > 0;
         var badge = carte.querySelector('[data-sn-c="badge"]');
-        if (badge) {
+        if (badge && rembourse) {
           badge.textContent = p.rate ? p.rate + " % remboursés" : eur(p.remb) + " remboursés";
           badge.classList.toggle("is-70", p.rate === 70);
           badge.classList.toggle("is-autre", p.rate !== 80 && p.rate !== 70);
         }
-        ecrire(carte, '[data-sn-c="besoin"]', "Remboursé " + eur(p.remb) + (p.note ? " · " + p.note : ""));
+        montrer(badge, rembourse);
+        tous(carte, '[data-sn-c="net"]').forEach(function (net) { montrer(net.parentElement, rembourse); });
+        tous(carte, '[data-sn-c="besoin"]').forEach(function (el) { montrer(el, rembourse); });
+        if (rembourse) ecrire(carte, '[data-sn-c="besoin"]', "Remboursé " + eur(p.remb) + (p.note ? " · " + p.note : ""));
         var accroche = carte.querySelector('[data-sn-c="accroche"]');
         if (accroche && !accroche.textContent.trim()) { accroche.textContent = p.hook; accroche.classList.remove("w-dyn-bind-empty"); }
       });
@@ -259,9 +264,16 @@
       ecrire(ap, '[data-sn-a="nom"]', p.name);
       ecrire(ap, '[data-sn-a="pourquoi"]', p.why);
       ecrire(ap, '[data-sn-a="prix"]', eur(p.price));
+      // Sans remboursement, les lignes « Remboursé par Elsee » et « Reste à payer » sont masquées.
+      var rembourse = p.remb > 0;
+      tous(ap, '[data-sn-a="taux"], [data-sn-a="remb"]').forEach(function (el) { montrer(el.parentElement, rembourse); });
+      tous(ap, '[data-sn-a="net"]').forEach(function (el) {
+        montrer(el, rembourse);
+        montrer(el.previousElementSibling, rembourse);
+      });
       ecrire(ap, '[data-sn-a="taux"]', p.rateLine);
-      ecrire(ap, '[data-sn-a="remb"]', eur(p.remb));
-      ecrire(ap, '[data-sn-a="net"]', eur(p.price - p.remb));
+      ecrire(ap, '[data-sn-a="remb"]', rembourse ? eur(p.remb) : "");
+      ecrire(ap, '[data-sn-a="net"]', rembourse ? eur(p.price - p.remb) : "");
       ecrire(ap, '[data-sn-a="note"]', p.note || "");
       tous(ap, '[data-sn-a-bloc="note"]').forEach(function (el) { montrer(el, !!p.note); });
       tous(ap, '[data-sn-a="lien"]').forEach(function (a) {

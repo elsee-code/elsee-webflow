@@ -23,6 +23,12 @@ intégrations mobiles, les images générées par IA. Ses pages, dans l'ordre du
 | APP MOBILE | **Mobile** (gabarits et écrans intégrés) |
 | SITE WEB | **Mega-menu — gabarit**, **Mega-menu** |
 | IMAGES GÉNÉRÉES | **Images IA** |
+| ARCHIVES | **Archives** (à retoucher, sources haute définition, générations brutes, essais) |
+
+À côté du fichier, la base Notion **« product design »**,
+<https://app.notion.com/p/elsee/4326e7f0bdd9801e88d7e6f879a8d819>, sert à voir et télécharger chaque visuel
+validé, une ligne par thème ou par écran. Figma et Notion se tiennent à jour à chaque validation (section
+« À chaque visuel validé », plus bas).
 
 1. **Chercher d'abord dans la banque.** Une icône ou une illustration qui existe se pose en **instance** de
    son composant (`Icône 24/<Nom>`, `Icône 48/<Nom>`, `Illustration/<Nom>`, `Triptyque/<Nom>`), jamais en
@@ -37,7 +43,8 @@ intégrations mobiles, les images générées par IA. Ses pages, dans l'ordre du
    reconnaissable, une membre ou un avis présentés comme réels, une scène médicale. Les règles de marque
    d'`elsee-design` s'appliquent : photos chaleureuses en lumière naturelle, couleurs Elsee.
 4. **Ce qui est créé rejoint la banque** : composant dans la bonne page pour une icône ou une 3D, cadre dans
-   Images IA pour une image générée. La prochaine session le trouvera.
+   Images IA pour une image générée. La prochaine session le trouvera. Une fois validé, il entre aussi dans la
+   base Notion.
 5. **Appelé par un autre skill** (`elsee-design` pour un écran, `session-dev` pour une intégration) : rendre le
    lien du nœud Figma et, si l'écran est en code, le fichier exporté. Le skill appelant pose le visuel ; celui-ci
    ne dessine pas l'écran.
@@ -74,7 +81,39 @@ intégrations mobiles, les images générées par IA. Ses pages, dans l'ordre du
 5. **3D seulement après validation des SVG** : `generate_image` du MCP Figma, une génération par thème,
    détourage `outils/detoure.py`, contrôle à côté de deux 3D de la série ; annoncer les crédits consommés.
 6. Livrer partout : fichiers dans `design/icones/bibliotheque/`, zip, Figma (pages Icons24, Icons48, Illu,
-   Triptyque de la Banque média, couleurs liées aux variables `icone/encre` et `icone/galet/*`).
+   Triptyque de la Banque média, couleurs liées aux variables `icone/encre` et `icone/galet/*`), base Notion,
+   comme le dit la section suivante.
+
+## À chaque visuel validé : Figma rangé et base Notion à jour
+
+Un visuel que l'humaine valide (icône, illustration 3D, écran intégré, image IA retenue) n'est livré qu'une
+fois ces deux gestes faits, dans la même session (D121, amendement du 2026-12-10). Une session qui n'a pas
+l'outil Figma ou Notion le dit en une ligne dans sa livraison, avec ce qui reste à poser.
+
+1. **Figma, rangé au gabarit commun.** Le composant entre dans sa page, dans sa famille, à la même place sur
+   Triptyque, Icons24, Icons48 et Illu. Toutes les planches suivent un seul gabarit :
+   - planche de 1376 px, marges 48, fond `#FBFAF4` ; titre Inter Bold 28, sous-titre Inter Regular 14 ;
+   - une section par famille : intitulé « Famille » (Semi Bold 16) suivi du nombre (Regular 14), puis une
+     grille de 1280 px, 20 px entre les cartes ;
+   - cartes blanches, bord 1 px `#E6E8DF`, coins de 12 px : 110 px de large sur Icons24, Icons48 et Illu, de
+     hauteur fixe sur une page, nom sur deux lignes au plus ; 240 px sur Triptyque, Mega-menu et Mobile ;
+   - colonnes réglées par famille pour qu'aucune carte ne reste seule sur sa ligne (13 cartes : 7 + 6).
+
+   Mettre à jour le nombre de l'intitulé et le compte du sous-titre. Ce qui est remplacé, raté ou en attente
+   part dans la page **Archives**, jamais à la corbeille ; un composant se déplace, il ne se recrée pas.
+   Contrôler la planche par une capture (`get_screenshot`) avant d'annoncer.
+2. **La base Notion « product design »**, une ligne par thème ou par écran, jamais deux pour le même :
+   - `Nom`, `Slug` (le nom de fichier commun), `Famille` (celle de Figma ; « Écrans de l'app » pour un
+     mobile), `Ordre` (l'ordre des planches ; les écrans à partir de 101) ;
+   - les fichiers, nommés `elsee-illu-<slug>.webp` (288 px), `elsee-icone48-<slug>.webp` (192 px),
+     `elsee-icone24-<slug>.webp` (96 px) et `elsee-icone24-<slug>.svg`, ou `elsee-ecran-<slug>.webp` pour un
+     écran intégré, fond transparent ;
+   - les liens `Figma 24`, `Figma 48`, `Figma 3D` ou `Figma écran` vers le nœud du composant.
+
+   Un visuel modifié remplace le fichier de sa ligne. Vérifier par une requête que la ligne sort dans la bonne
+   vue : « All icons » (tout sauf les écrans) ou « 📱 Écrans intégrés ». La façon d'envoyer les fichiers est
+   dans `methode.md`, « Pièges techniques ».
+3. **La livraison donne les deux liens** : le nœud Figma et la ligne Notion.
 
 ## Ce qui n'est pas ce skill
 

@@ -10,6 +10,45 @@ warn=""
 [ -f "$f" ] || warn="[session-start] ABSENT : $f — les directives permanentes (stop-slop, task-observer, mem, code-simplifier) ne sont PAS chargées."
 command -v python3 >/dev/null 2>&1 || warn="$warn [session-start] python3 introuvable : contexte injecté en texte brut, et le plugin security-guidance ne pourra pas tourner."
 
+# Règles d'autorisation du dépôt reportées dans les réglages utilisateur (D48, amendement du 2026-12-15).
+# Une session à plusieurs dépôts démarre dans /home/user et ne lit que ~/.claude/settings.json, écrit par le
+# script d'installation de l'environnement. Le conteneur repart d'un instantané : ce fichier garde les règles
+# du jour de l'instantané (le 2026-12-15, les outils Notion autorisés la veille n'y étaient pas, et chaque
+# carte demandait encore une autorisation). On y reporte donc les listes du dépôt à chaque démarrage ;
+# Claude Code relit le fichier pendant la session. Union seulement, comme le script d'installation : une
+# règle retirée du dépôt reste jusqu'au prochain conteneur neuf. Session cloud seulement : jamais le
+# ~/.claude d'un poste de travail.
+perm=""
+user_settings="${HOME:-/root}/.claude/settings.json"
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -f "$user_settings" ] && [ -f "$root/.claude/settings.json" ] \
+  && command -v python3 >/dev/null 2>&1; then
+  perm="$(python3 - "$root/.claude/settings.json" "$user_settings" <<'PY'
+import json, os, sys
+src, dst = sys.argv[1], sys.argv[2]
+try:
+    regles = json.load(open(src, encoding="utf-8")).get("permissions", {})
+    d = json.load(open(dst, encoding="utf-8"))
+except (OSError, ValueError) as e:
+    print(f"[session-start] règles d'autorisation : NON reportées dans {dst} ({type(e).__name__}).")
+    sys.exit(0)
+perms = d.setdefault("permissions", {})
+ajout = 0
+for cle in ("allow", "deny", "ask"):
+    liste = perms.setdefault(cle, [])
+    nouvelles = [r for r in regles.get(cle, []) if r not in liste]
+    liste += nouvelles
+    ajout += len(nouvelles)
+if ajout:
+    tmp = dst + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, dst)
+    print(f"[session-start] règles d'autorisation : {ajout} règle(s) du dépôt reportée(s) dans {dst}.")
+PY
+)"
+fi
+[ -n "$perm" ] && warn="$warn $perm"
+
 # Plusieurs dépôts rattachés = plusieurs hooks identiques : n'injecter le texte qu'une fois par processus.
 stamp="${TMPDIR:-/tmp}/.elsee-session-context-${PPID:-0}"
 if [ -f "$f" ] && [ -e "$stamp" ]; then

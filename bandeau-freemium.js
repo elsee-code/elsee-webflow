@@ -29,6 +29,11 @@
 //    posthog-site.js ne charge PostHog qu'en prod.
 //
 // D112 § 3 : 20 € fixes, aucun compte à rebours ni échéance. Le bandeau n'a pas de croix.
+//
+// TEMPORAIRE (Noël, 2026-12-22) : le bandeau est un simple lien vers /carte-cadeau, sur toutes les
+// pages, fiches comprises (OFFRE_BANDEAU ci-dessous). Un clic envoie carte_cadeau_bandeau_clic.
+// L'encart du tiroir et la popin freemium ne changent pas. Pour remettre le bandeau freemium :
+// OFFRE_BANDEAU = "freemium", rien d'autre à toucher.
 
 (function () {
   if (window.__elseeBandeauFreemium) return;
@@ -36,6 +41,7 @@
 
   if (/^\/(obtenir-mon-offre|carte-cadeau|reset-password)(\/|$)/.test(location.pathname)) return;
 
+  var OFFRE_BANDEAU = "carte-cadeau"; // "freemium" (permanent) ou "carte-cadeau" (temporaire)
   var APP = "https://app.elsee.care";
   var INSCRIPTION = APP + "/signin_freemium?fromWebsite=true&source=";
   var NBSP = " ";
@@ -161,17 +167,25 @@
     document.head.appendChild(style);
 
     // --- 1. Bandeau ----------------------------------------------------------
+    var carteCadeau = OFFRE_BANDEAU === "carte-cadeau";
     var texte = simulateur
       ? "Testez gratuitement" + NBSP + ": 20" + NBSP + "€ de remboursements offerts"
       : "Testez Elsee gratuitement" + NBSP + ": 20" + NBSP + "€ de remboursements offerts";
+    var lien = simulateur ? "Simuler" : "Je teste";
+    var adresse = INSCRIPTION + "bandeau-freemium-button";
+    if (carteCadeau) {
+      texte = "Offrez du bien-être avec la carte cadeau Elsee";
+      lien = "J’offre";
+      adresse = "/carte-cadeau";
+    }
     var bandeau = el(
-      '<a class="ebf-bandeau" href="' + INSCRIPTION + 'bandeau-freemium-button">' +
+      '<a class="ebf-bandeau" href="' + adresse + '">' +
         '<span class="ebf-bandeau-texte"></span>' +
-        '<span class="ebf-bandeau-lien">' + (simulateur ? "Simuler" : "Je teste") + CHEVRON + "</span>" +
+        '<span class="ebf-bandeau-lien">' + lien + CHEVRON + "</span>" +
       "</a>"
     );
     bandeau.querySelector(".ebf-bandeau-texte").textContent = texte;
-    if (!simulateur) bandeau.setAttribute("aria-haspopup", "dialog");
+    if (!simulateur && !carteCadeau) bandeau.setAttribute("aria-haspopup", "dialog");
     entete.insertBefore(bandeau, entete.firstChild);
 
     // Cale : l'en-tête est fixe, la page descend de la hauteur du bandeau déplié.
@@ -206,6 +220,10 @@
     }
 
     bandeau.addEventListener("click", function (e) {
+      if (carteCadeau) { // simple lien : la navigation suit son cours
+        mesurer("carte_cadeau_bandeau_clic", {}, true);
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // nouvel onglet : le lien suffit
       e.preventDefault();
       var cible = simulateur ? "simulateur" : "popin";

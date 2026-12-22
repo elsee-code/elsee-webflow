@@ -31,7 +31,8 @@
 // D112 § 3 : 20 € fixes, aucun compte à rebours ni échéance. Le bandeau n'a pas de croix.
 //
 // TEMPORAIRE (Noël, 2026-12-22) : le bandeau est un simple lien vers /carte-cadeau, sur toutes les
-// pages, fiches comprises (OFFRE_BANDEAU ci-dessous). Un clic envoie carte_cadeau_bandeau_clic.
+// pages, fiches comprises (OFFRE_BANDEAU ci-dessous), encadré de 🎄 et 🎁. Un clic envoie
+// carte_cadeau_bandeau_clic.
 // L'encart du tiroir et la popin freemium ne changent pas. Pour remettre le bandeau freemium :
 // OFFRE_BANDEAU = "freemium", rien d'autre à toucher.
 
@@ -174,7 +175,7 @@
     var lien = simulateur ? "Simuler" : "Je teste";
     var adresse = INSCRIPTION + "bandeau-freemium-button";
     if (carteCadeau) {
-      texte = "Offrez du bien-être avec la carte cadeau Elsee";
+      texte = "🎄" + NBSP + "Offrez du bien-être avec la carte cadeau Elsee" + NBSP + "🎁";
       lien = "J’offre";
       adresse = "/carte-cadeau";
     }

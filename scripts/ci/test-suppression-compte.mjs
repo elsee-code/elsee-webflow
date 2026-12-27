@@ -28,6 +28,8 @@ function element(tagName, props = {}) {
     texte: '',
     value: '',
     disabled: false,
+    classes: [],
+    classList: { add(c) { el.classes.push(c); } },
     focus() { el.document.focus = el; },
     get textContent() { return el.texte + el.enfants.map((e) => e.textContent).join(' '); },
     set textContent(v) { el.texte = v; el.enfants = []; },
@@ -116,6 +118,9 @@ const cas = [
     assert.equal(options.credentials, 'omit');
     assert.deepEqual({ ...options.headers }, { 'Content-Type': 'application/json' });
     assert.equal(options.body, JSON.stringify({ email: ADRESSE }));
+  }],
+  ['le champ e-mail est sorti des replays et de l’autocapture PostHog', () => {
+    assert.deepEqual(monter().champ.classes, ['ph-no-capture']);
   }],
   ['elsee.care envoie à la prod, elsee-v-0.webflow.io à staging', async () => {
     const nu = monter({ hote: 'elsee.care' });

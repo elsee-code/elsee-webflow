@@ -113,6 +113,10 @@
     if (!form) return;
     const champ = form.querySelector('input[name="email"]');
     if (!champ) return;
+    // posthog-site.js tourne sur toutes les pages et enregistre les saisies dans ses replays
+    // (maskAllInputs: false). `ph-no-capture` sort ce champ des replays et de l'autocapture :
+    // l'adresse ne part dans aucun événement de mesure.
+    champ.classList.add('ph-no-capture');
     const bloc = form.closest('.suppr-form-bloc') || form.parentNode;
     const bouton = form.querySelector('.suppr-bouton, [type="submit"]');
     const titre = document.querySelector('.suppr-titre');

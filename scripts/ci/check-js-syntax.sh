@@ -35,4 +35,12 @@ node scripts/ci/test-accueil-et-carrousel.mjs || status=1
 # Le panneau des métiers de /devenir-therapeute-elsee reste dans l'écran sur téléphone (2026-12-01).
 node scripts/ci/test-devenir-therapeute.mjs || status=1
 node scripts/ci/test-menu-therapeute.mjs || status=1
+
+# La suppression de compte n'envoie que l'adresse, à la bonne fonction, et ne dit jamais si un
+# compte existe (2026-12-27).
+node scripts/ci/test-suppression-compte.mjs || status=1
+
+# PostHog ne démarre ni sur /reset-password (D91) ni sur /supprimer-mon-compte (D148).
+node scripts/ci/test-posthog-pages-exclues.mjs || status=1
+node scripts/ci/test-consentement-pages-sans-traceur.mjs || status=1
 exit "$status"

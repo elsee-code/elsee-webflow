@@ -31,6 +31,12 @@
   // ($initial_referrer), relu et renvoyé par l'app.
   if (/^\/reset-password\/?$/.test(location.pathname)) return;
   if (document.referrer.indexOf("oobCode") !== -1) return;
+  // Ni sur /supprimer-mon-compte (dev_ops D148, même règle que /reset-password) : la visiteuse y
+  // saisit l'adresse de son compte, que les replays ne masquent pas, et l'adresse de la page porte
+  // l'issue de sa demande (?etat=…), qui partirait dans $current_url. Ni sur une page ouverte
+  // depuis elle avec cet état : il arriverait par le referrer.
+  if (/^\/supprimer-mon-compte\/?$/.test(location.pathname)) return;
+  if (/\/supprimer-mon-compte\/?\?[^#]*\betat=/.test(document.referrer)) return;
 
   // Clé publique du projet de production : la même que webapp:web/index.html (loadPostHog).
   var KEY = "phc_l6wWd9DBtpBAMDViRD8trbHYuFbiYfSbfjZcRZyREiq";

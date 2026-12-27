@@ -90,6 +90,7 @@ sera écrasé au prochain collage.
 | `menu-therapeute.js` | menu propre à `/devenir-therapeute-elsee` (`.navbar_op.thp`, menu Webflow natif), aligné sur le nouvel en-tête sans le poser : `is-scrolled` (fond vert, logo et liens clairs) dès qu'on quitte le haut de page, burger à trois barres (`mm_burger`, `mm_burger_barre`) qui devient une croix, `is-open` recopié de `w--open`, page bloquée menu ouvert. Ne pose pas `[data-mm-burger]` : `menu-principal.js` et `bandeau-freemium.js` n'y font rien | `pages/devenir-therapeute-elsee/head.html` |
 | `carte-cadeau.js` | défilement des logos, onglets, liens vers le panier de l'app (plans en dur) | `pages/carte-cadeau/footer.html` |
 | `reinitialisation-mot-de-passe.js` | réinitialisation du mot de passe par Firebase Auth (**auth : structurel**) | `embeds/reset-password.html` |
+| `suppression-compte.js` | page `/supprimer-mon-compte` (dev_ops D148), construite en **éléments Webflow natifs** (classes `suppr-*`) que le script pilote sans rien construire : l'adresse saisie est postée seule à `suppressionCompteSite` (dépôt `webapp` ; staging depuis `elsee-v-0.webflow.io`, prod depuis `www.elsee.care` et `elsee.care`, rien depuis un autre hôte), l'envoi natif vers les formulaires Webflow est arrêté, et le texte affiché est le même qu'un compte existe ou non ; au retour du lien de confirmation, `?etat=` (liste fermée : `confirme`, `abonnement`, `deja`, `expire`, `erreur`) donne le message affiché. Aucune mesure d'audience. Tous les textes sont dans l'objet `TEXTES` en tête de fichier (**données personnelles : structurel**) | `pages/supprimer-mon-compte/footer.html` |
 | `longform.js` | le longform des landings (première question du formulaire de l'app, « Simuler mes économies ») sur n'importe quelle page : réponse et URL de la page (`source`) postées à `landingLongForm`, puis l'app à la question suivante (dev_ops D83) | `embeds/longform.html`, posé où on veut |
 | `video-presentation.js` | vidéo flottante de présentation (réglages sur la balise) | `embeds/video-presentation-accueil.html`, `embeds/video-presentation-avantages.html` |
 | `avantages.js` | refonte de `/avantages` (2026-12-02) : onglets des huit catégories de l'annuaire (un panneau visible, les autres `hidden`, flèches du clavier ; sans script, tous visibles), collés sous l'en-tête pendant la section (sur mobile, un bouton « Catégorie » collant ouvre une feuille de choix) ; nombre de partenaires par catégorie lu en direct dans `elsee_index` avec les filtres de visibilité de l'annuaire, ses deux modes réunis (`[data-av-compte]`, chiffre de Webflow en repli) ; copie de la liste du bandeau de logos pour la boucle ; le CSS est dans le même Embed | `embeds/avantages.html`, page brouillon `/avantages-refonte` puis `/avantages` |
@@ -128,8 +129,8 @@ Les emplacements se vérifient dans Webflow ; `webflow/` se corrige dès qu'un �
 6. **Une balise du dépôt est épinglée sur un commit, avec `integrity`, en `defer`.** Les scripts
    écoutent `DOMContentLoaded` : chargés en `async`, ils pourraient ne jamais démarrer. Les
    formulaires (`obtenir-mon-offre.js`, `formulaire-lp.js`, `devenir-therapeute.js`,
-   `reinitialisation-mot-de-passe.js`) sont collés **en ligne** par le kit (`{{inline:…}}`) : le funnel
-   et l'authentification ne dépendent pas de jsDelivr (choix de l'humain, 2026-10-23). Chaque fichier se
+   `reinitialisation-mot-de-passe.js`, `suppression-compte.js`) sont collés **en ligne** par le kit
+   (`{{inline:…}}`) : le funnel, l'authentification et la suppression de compte ne dépendent pas de jsDelivr (choix de l'humain, 2026-10-23). Chaque fichier se
    protège contre un double chargement, pas contre l'ancien bloc collé resté à côté : un emplacement
    se remplace en entier.
 

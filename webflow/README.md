@@ -23,9 +23,9 @@ une balise jsDelivr :
 <script src="{{jsdelivr:utils.js}}" integrity="{{sri:utils.js}}" crossorigin="anonymous" defer></script>
 ```
 
-Les formulaires (obtenir-mon-offre, landings, devenir thérapeute, reset-password) sont **collés en
-ligne** (choix de l'humain, 2026-10-23), pour que le funnel et l'authentification ne dépendent pas de
-jsDelivr. Le dépôt reste la source, le kit y met le contenu du fichier :
+Les formulaires (obtenir-mon-offre, landings, devenir thérapeute, reset-password, supprimer-mon-compte)
+sont **collés en ligne** (choix de l'humain, 2026-10-23), pour que le funnel, l'authentification et la
+suppression de compte ne dépendent pas de jsDelivr. Le dépôt reste la source, le kit y met le contenu du fichier :
 
 ```html
 <script data-form-name="lp">{{inline:formulaire-lp.js}}</script>

@@ -174,13 +174,16 @@ const cas = [
       assert.match(p.champ.suivant.textContent, /Vérifiez-la/);
     }
   }],
-  ['429 : « réessayez plus tard », bouton réactivé', async () => {
-    const p = monter({ reponse: 429 });
-    await p.envoyer();
-    assert.match(p.erreur.textContent, /Réessayez plus tard/);
-    assert.equal(p.erreur.attributs.role, 'alert');
-    assert.equal(p.document.focus, p.erreur);
-    assert.equal(p.bouton.disabled, false);
+  ['429 et 503 : même texte « réessayez dans quelques minutes », bouton réactivé', async () => {
+    for (const reponse of [429, 503]) {
+      const p = monter({ reponse });
+      await p.envoyer();
+      assert.equal(p.erreur.textContent, 'Le service est très sollicité. Réessayez dans quelques minutes.', String(reponse));
+      assert.equal(p.erreur.attributs.role, 'alert');
+      assert.equal(p.document.focus, p.erreur);
+      assert.equal(p.bouton.disabled, false);
+      assert.notEqual(p.form.style.display, 'none');
+    }
   }],
   ['403, 405, 413, 415, 500, 200 et une erreur réseau : même message générique', async () => {
     for (const reponse of [403, 405, 413, 415, 500, 200, 'reseau']) {

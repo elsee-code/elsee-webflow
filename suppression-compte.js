@@ -37,7 +37,7 @@
       'Si un compte existe avec cette adresse, un e-mail vient de partir. Cliquez sur le lien ' +
       'qu’il contient pour confirmer votre demande. Il est valable 24 heures.',
     adresseInvalide: 'Cette adresse e-mail ne semble pas valide. Vérifiez-la, puis réessayez.',
-    tropDeDemandes: 'Trop de demandes ont été envoyées. Réessayez plus tard.',
+    reessayerPlusTard: 'Le service est très sollicité. Réessayez dans quelques minutes.',
     erreurGenerique:
       'Votre demande n’a pas pu être envoyée. Réessayez dans un instant ou écrivez-nous à ' +
       'hello@elsee.care.',
@@ -89,7 +89,7 @@
   const SELECTEUR = '[data-suppression-compte="formulaire"]';
   const ADRESSE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const LONGUEUR_MAX = 254; // limite du service
-  const DELAI_MAX = 20000; // le service répond en 1,5 s environ ; au-delà de 20 s, on abandonne
+  const DELAI_MAX = 20000; // le service répond en 2 s environ ; au-delà de 20 s, on abandonne
 
   // Posée par init() ; l'écouteur ci-dessous est en place avant, pour qu'aucun envoi n'échappe.
   let envoyer = null;
@@ -257,8 +257,10 @@
             afficher(succes, 'status', TEXTES.envoye);
           } else if (statut === 400) {
             erreurChamp();
-          } else if (statut === 429) {
-            afficher(erreur, 'alert', TEXTES.tropDeDemandes);
+          } else if (statut === 429 || statut === 503) {
+            // Trop de demandes, ou service indisponible : même texte. L'en-tête Retry-After
+            // que le 429 peut porter n'est pas lu.
+            afficher(erreur, 'alert', TEXTES.reessayerPlusTard);
           } else {
             afficher(erreur, 'alert', TEXTES.erreurGenerique);
           }

@@ -43,8 +43,13 @@
   var PROD = /(^|\.)elsee\.care$/.test(location.hostname);
   // D91, repris par la spec : aucun traceur sur /reset-password, quel que soit le choix, ni sur une
   // page ouverte depuis elle (le code de réinitialisation arriverait par le referrer).
+  // Même règle pour /supprimer-mon-compte (dev_ops D148) : l'adresse du compte y est saisie, et
+  // l'adresse de la page porte l'issue de la demande (?etat=…), qui arriverait aussi par le
+  // referrer sur la page suivante. Mêmes conditions que posthog-site.js.
   var SANS_TRACEUR =
-    /^\/reset-password\/?$/.test(location.pathname) || document.referrer.indexOf("oobCode") !== -1;
+    /^\/reset-password\/?$/.test(location.pathname) || document.referrer.indexOf("oobCode") !== -1 ||
+    /^\/supprimer-mon-compte\/?$/.test(location.pathname) ||
+    /\/supprimer-mon-compte\/?\?[^#]*\betat=/.test(document.referrer);
 
   // ---- Consent Mode de Google : tout refusé tant qu'aucun choix n'est lu ----------------------
   window.dataLayer = window.dataLayer || [];
